@@ -7,7 +7,7 @@
  *   <script src="https://.../jcp-embed.min.js" async></script>
  *   <jcp-widget component="combined" companyid="..." api-key="..."></jcp-widget>
  *
- * component: combined | checkins | map | company-info | checkin
+ * component: combined | full | checkins | map | company-info | checkin
  * All other attributes are forwarded to the API as query params with
  * dashes stripped, mirroring WP shortcode atts (companyid / company-id,
  * checkinid / checkin-id, pagesize, state, ...).
@@ -59,7 +59,7 @@ class JcpWidget extends HTMLElement {
 
         const apiKey = this.getAttribute('api-key');
         if (!apiKey) {
-            this.innerHTML = renderErrorMessage('JobCapturePro: the api-key attribute is required.');
+            this.innerHTML = renderErrorMessage('The api-key attribute is required.', 'missing_api_key');
             return;
         }
 
@@ -75,7 +75,10 @@ class JcpWidget extends HTMLElement {
         try {
             switch (component) {
                 case 'combined':
-                    await this._renderCombined();
+                    await this._renderCombined({ showCompanyInfo: false });
+                    break;
+                case 'full':
+                    await this._renderCombined({ showCompanyInfo: true });
                     break;
                 case 'checkins':
                     await this._renderCheckins();
@@ -90,11 +93,11 @@ class JcpWidget extends HTMLElement {
                     await this._renderCompanyInfo();
                     break;
                 default:
-                    this.innerHTML = renderErrorMessage(`JobCapturePro: unknown component "${component}".`);
+                    this.innerHTML = renderErrorMessage(`Unknown component "${component}".`, 'unknown_component');
             }
         } catch (error) {
             console.error('JobCapturePro widget error:', error);
-            this.innerHTML = renderErrorMessage('Content is temporarily unavailable. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unexpected error while rendering the widget.', 'widget_render_failed');
         }
     }
 
@@ -149,37 +152,37 @@ class JcpWidget extends HTMLElement {
         }));
     }
 
-    // Mirrors get_combined_components(), except that combined deliberately
-    // renders NO company-info header (product decision, Sep 2026). WP's
-    // combined still calls render_company_info(), but on live sites the
-    // header collapses to '' because the default `companies` endpoint
-    // returns a paginated list without top-level name/address — the
-    // header-less rendering is the intended behavior.
-    async _renderCombined() {
+    // Mirrors render_combined_shortcode(): `combined` is map + slider with no
+    // company-info header ([jobcapturepro_combined]); `full` adds the header
+    // above the map ([jobcapturepro_full]). The header only renders when the
+    // company lookup returned a name and address, i.e. when `companyid` is set.
+    async _renderCombined({ showCompanyInfo }) {
         const atts = this._collectAtts();
         if (!atts.pagesize) atts.pagesize = '25';
 
         const companyInfo = await this._fetchCompanyInfo(atts);
         if (!companyInfo) {
-            this.innerHTML = renderErrorMessage('Company information is not available at this time.');
+            this.innerHTML = renderErrorMessage('Company information is not available at this time.', 'company_info_not_found');
             return;
         }
 
         const checkinsData = await this._api.get('checkins', atts);
         if (!checkinsData) {
-            this.innerHTML = renderErrorMessage('Unable to load checkins data at this time. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unable to load checkins data at this time.', 'checkins_fetch_failed');
             return;
         }
         const checkins = Array.isArray(checkinsData.checkins) ? checkinsData.checkins : [];
 
         const mapData = await this._api.get('map', { ...atts, pageSize: 100 });
         if (!mapData) {
-            this.innerHTML = renderErrorMessage('Unable to load map data at this time. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unable to load map data at this time.', 'map_fetch_failed');
             return;
         }
 
+        const companyInfoHtml = showCompanyInfo ? renderCompanyInfo(companyInfo) : '';
+
         if (checkins.length === 0 && (mapData.total ?? 0) === 0) {
-            this.innerHTML = renderNoCheckinsMessage();
+            this.innerHTML = companyInfoHtml + renderNoCheckinsMessage();
             return;
         }
 
@@ -193,6 +196,7 @@ class JcpWidget extends HTMLElement {
             : renderCheckinsSlider(checkins.map(renderCheckinCard).join(''));
 
         this.innerHTML = `<div class="jcp-combined-components">`
+            + companyInfoHtml
             + (hasMap ? renderMapContainer() : '')
             + checkinsHtml
             + renderPoweredByFooter()
@@ -211,7 +215,7 @@ class JcpWidget extends HTMLElement {
 
         const data = await this._api.get('checkins', atts);
         if (!data) {
-            this.innerHTML = renderErrorMessage('Unable to load checkins at this time. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unable to load checkins at this time.', 'checkins_fetch_failed');
             return;
         }
 
@@ -239,13 +243,13 @@ class JcpWidget extends HTMLElement {
         const atts = this._collectAtts();
 
         if (!atts.checkinid) {
-            this.innerHTML = renderErrorMessage('No valid checkin ID provided.');
+            this.innerHTML = renderErrorMessage('No valid checkin ID provided.', 'missing_checkin_id');
             return;
         }
 
         const checkin = await this._api.get(`checkins/${encodeURIComponent(atts.checkinid)}`, {});
         if (!checkin) {
-            this.innerHTML = renderErrorMessage('Unable to load checkin data at this time. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unable to load checkin data at this time.', 'api_fetch_failed');
             return;
         }
 
@@ -267,7 +271,7 @@ class JcpWidget extends HTMLElement {
 
         const mapData = await this._api.get('map', { ...atts, pageSize: 100 });
         if (!mapData) {
-            this.innerHTML = renderErrorMessage('Unable to load map data at this time. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unable to load map data at this time.', 'map_fetch_failed');
             return;
         }
 
@@ -290,13 +294,13 @@ class JcpWidget extends HTMLElement {
         const atts = this._collectAtts();
 
         if (!atts.companyid) {
-            this.innerHTML = renderErrorMessage('No valid company ID provided.');
+            this.innerHTML = renderErrorMessage('No valid company ID provided.', 'missing_company_id');
             return;
         }
 
         const companyData = await this._api.get(`companies/${encodeURIComponent(atts.companyid)}`, {});
         if (!companyData) {
-            this.innerHTML = renderErrorMessage('Unable to load company information at this time. Please try again later.');
+            this.innerHTML = renderErrorMessage('Unable to load company information at this time.', 'api_request_failed');
             return;
         }
 
