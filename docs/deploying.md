@@ -27,11 +27,15 @@ files (`scripts/prepare-hosting.sh` copies only the embed bundle).
 
 Aliases live in `.firebaserc`. The artifact is environment-agnostic:
 the same file ships to both, and API selection happens through the
-widget's `api-base` attribute. Staging tracks `main`; production only
-moves on a deliberate deploy. **Customer sites should always reference
-the production URL** — staging updates on every merge.
+widget's `api-base` attribute. Both move only on a deliberate deploy
+(staging will follow `main` automatically once CI is enabled, see *CI
+pipelines*). **Customer sites should always reference the production
+URL.**
 
 ## Manual deploy
+
+This is the way to deploy today; the CI pipelines below are not enabled
+yet.
 
 Prereqs: `npm ci` run at least once, and `npx firebase-tools login`
 with a Google account that can access the Firebase projects. Deploy
@@ -65,29 +69,43 @@ sites pick up a new deploy within about 5 minutes.
 
 ### Which build is live?
 
-Every bundle carries the commit it was built from:
+Every bundle carries its version and the commit it was built from:
 
 ```bash
 curl -s https://jobcapturepro.web.app/v1/jcp-embed.min.js | head -n 1
-# /*! JobCapturePro embed | build 1a2b3c4 */
+# /*! JobCapturePro embed 1.1.8 | build 1a2b3c4 */
 ```
 
-On any page running the widget, the same id is available in the
-browser console as `customElements.get('jcp-widget').build`. A
-`-dirty` suffix means the bundle was built from a checkout with
-uncommitted changes (a manual deploy that should be redone from a
-clean tree). Builds are reproducible: checking out that commit and
-running `npm ci && npm run build` yields the same bytes.
+On any page running the widget, the same values are available in the
+browser console as `customElements.get('jcp-widget').version` and
+`.build`.
 
-Bundles deployed before the build id existed (the September 2026
-deploy) start directly with the Swiper banner.
+- The **version** is the plugin version (see *Versioning* below). It
+  says which plugin release the embed corresponds to.
+- The **build** is the exact commit. Several builds can share a
+  version, because `main` keeps moving between plugin releases. A
+  `-dirty` suffix means the bundle was built from a checkout with
+  uncommitted changes (a manual deploy that should be redone from a
+  clean tree).
+
+Builds are reproducible: checking out that commit and running
+`npm ci && npm run build` yields the same bytes.
+
+Bundles deployed before this stamp existed (the September 2026 deploy)
+start directly with the Swiper banner.
 
 ## CI pipelines
 
-- **Staging** — `.github/workflows/deploy-embed-staging.yml` deploys
-  automatically on every push to `main` touching embed-relevant paths
-  (`src/embed/`, `src/core/`, `src/css/`, build configs, lockfile).
-  Can also be run by hand from the Actions tab.
+**Not enabled yet.** The two repo secrets below do not exist, so both
+workflows would fail; deploy manually until they are added. To enable:
+create the secrets (see *Auth*), then uncomment the `push` trigger in
+the staging workflow.
+
+- **Staging** — `.github/workflows/deploy-embed-staging.yml`, run by
+  hand from the Actions tab. Its automatic trigger (every push to
+  `main` touching embed-relevant paths: `src/embed/`, `src/core/`,
+  `src/css/`, `jobcapturepro.php`, build configs, lockfile) is
+  commented out until the secret exists.
 - **Production** — `.github/workflows/deploy-embed-prod.yml`, manual
   trigger only (Actions tab → *Deploy embed to production* → Run
   workflow), and only from `main`: the job is skipped for any other
@@ -109,13 +127,40 @@ same ~5-minute cache window.
 
 ## Versioning
 
+### The version number
+
+The plugin and the embed share one version. Its single source is the
+`JOBCAPTUREPRO_VERSION` constant in `jobcapturepro.php`: WordPress
+reads it from the plugin, and webpack reads it when building the embed.
+Change it only with the script, which also updates the plugin header
+and the README's *Stable tag*:
+
+```bash
+bash scripts/set-version.sh 1.1.9
+```
+
+For the two to match, `main` has to carry the version being released,
+because the embed is built from `main` while the plugin is packaged on
+a `release/*` branch. So a release goes:
+
+1. Bump on `develop`/`main` through a normal PR: run the script, commit
+   ("Bump version to 1.1.9").
+2. Cut the plugin release: `bash scripts/release.sh 1.1.9`.
+3. Deploy the embed from the same `main` (see *Manual deploy*).
+
+`release.sh` still sets the version on the release branch itself, so a
+plugin release is always correct even if step 1 was skipped; in that
+case it ends with a note that `main` (and therefore the embed) is still
+on the old number.
+
+### The `/v1/` channel
+
 `/v1/` is a moving channel, not a pinned version: every production
 deploy replaces the file at the same URL, and every site embedding it
 picks the new build up within the cache window. So:
 
 - **Compatible changes** (fixes, new components, new optional
-  attributes) deploy to `/v1/` as described above. The build id is the
-  version.
+  attributes) deploy to `/v1/` as described above.
 - **Breaking changes** (renaming or removing an attribute or
   component, changing what a key must look like) must not go to `/v1/`
   while customer sites still use the old form. Either keep the old form
@@ -133,7 +178,3 @@ picks the new build up within the cache window. So:
 - **Immutable per-version URLs** (`/releases/x.y.z/…`), for a customer
   who wants to pin. Same constraint and same fix: tracked copies folded
   into the hosting root.
-- **A human version number.** The build id is a commit SHA. The
-  `version` in `package.json` is not maintained, and `jobcapturepro.php`
-  on `main` only carries the real plugin version on `release/*`
-  branches.

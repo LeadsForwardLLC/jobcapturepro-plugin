@@ -91,9 +91,9 @@ page using the embed and add it via **Embed a Site** (iframe).
       map renders grey.
 - [x] **Hosting** — both Firebase projects serve the bundle (see
       *Hosting & deployment* below).
-- [ ] **CI deploys** — the workflows only run once they are on `main`;
-      confirm the two `FIREBASE_SERVICE_ACCOUNT_*` repo secrets exist
-      (see [deploying.md](deploying.md)).
+- [ ] **CI deploys (optional)** — the two `FIREBASE_SERVICE_ACCOUNT_*`
+      repo secrets do not exist yet, so deploys are manual (see
+      [deploying.md](deploying.md)).
 - [ ] **Custom domain (optional)** — if the script should be served
       from a JobCapturePro domain instead of `jobcapturepro.web.app`,
       add it in Firebase Hosting *before* customers paste the snippet;
@@ -102,8 +102,8 @@ page using the embed and add it via **Embed a Site** (iframe).
 ## Hosting & deployment
 
 The bundle is hosted on Firebase Hosting: staging
-(`travel-app-eor5yc`) auto-deploys from `main`, production
-(`jobcapturepro`) deploys manually with approval. Customer sites
+(`travel-app-eor5yc`) and production (`jobcapturepro`). Deploys are
+manual for now; CI workflows are in the repo but not enabled yet. Customer sites
 should reference the production URL. The full runbook — manual deploy
 commands, CI setup, verification, rollback, and how changes to the
 embed are versioned — is in [deploying.md](deploying.md).

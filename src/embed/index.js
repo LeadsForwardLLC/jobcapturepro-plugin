@@ -308,8 +308,10 @@ class JcpWidget extends HTMLElement {
     }
 }
 
-// Build id injected by webpack (see webpack.config.js). Lets anyone check
-// which build a page is running: customElements.get('jcp-widget').build
+// Version (same as the WordPress plugin's) and build id (commit), injected by
+// webpack (see webpack.config.js). Lets anyone check what a page is running:
+// customElements.get('jcp-widget').version / .build
+JcpWidget.version = __JCP_EMBED_VERSION__;
 JcpWidget.build = __JCP_EMBED_BUILD__;
 
 if (!customElements.get('jcp-widget')) {

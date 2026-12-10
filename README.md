@@ -4,7 +4,7 @@ Connect your WordPress website to JobCapturePro's comprehensive job management s
 
 | | |
 | --- | --- |
-| Stable tag | 1.1.6 |
+| Stable tag | 1.1.8 |
 | Requires at least | WordPress 5.0 |
 | Tested up to | WordPress 7.1 |
 | Requires PHP | 7.4 |
@@ -123,7 +123,9 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 
 ### Releasing
 
-`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), bumps the version in `jobcapturepro.php` and the **Stable tag** row above, and strips development files so only the production plugin files remain. Review the branch, then push it with `git push -u origin release/<version>`.
+The version lives in `jobcapturepro.php` (`JOBCAPTUREPRO_VERSION`) and is shared by the plugin and the JS embed. Before a release, bump it on `develop`/`main` through a normal PR with `bash scripts/set-version.sh <version>`, which also updates the plugin header and the **Stable tag** row above.
+
+`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), sets the same version there, and strips development files so only the production plugin files remain. Review the branch, then push it with `git push -u origin release/<version>`.
 
 The release contains only the WordPress plugin. The JS embed (`dist/embed/`) is never part of it; it is deployed to Firebase Hosting separately, see [docs/deploying.md](docs/deploying.md).
 

@@ -1,23 +1,29 @@
-# Auto-deploys the JS embed bundle to the STAGING Firebase Hosting project on
-# every push to main that can affect the bundle. Can also be run by hand from
-# the Actions tab (workflow_dispatch) against any branch.
+# Deploys the JS embed bundle to the STAGING Firebase Hosting project. Run it
+# by hand from the Actions tab (workflow_dispatch), against any branch.
+#
+# NOT YET ENABLED: the repo secret FIREBASE_SERVICE_ACCOUNT_TRAVEL_APP_EOR5YC
+# does not exist yet, so deploys are done manually for now (docs/deploying.md).
+# The automatic trigger below is commented out so merges to main do not start
+# a run that can only fail. Once the secret is in place, uncomment it to have
+# staging follow main.
 name: Deploy embed to staging
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/embed/**'
-      - 'src/core/**'
-      - 'src/css/**'
-      - 'webpack.config.js'
-      - 'postcss.config.js'
-      - 'postcss-unwrap-layer.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'firebase.json'
-      - 'scripts/prepare-hosting.sh'
-      - '.github/workflows/deploy-embed-staging.yml'
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - 'src/embed/**'
+  #     - 'src/core/**'
+  #     - 'src/css/**'
+  #     - 'jobcapturepro.php'   # the embed reads its version from here
+  #     - 'webpack.config.js'
+  #     - 'postcss.config.js'
+  #     - 'postcss-unwrap-layer.js'
+  #     - 'package.json'
+  #     - 'package-lock.json'
+  #     - 'firebase.json'
+  #     - 'scripts/prepare-hosting.sh'
+  #     - '.github/workflows/deploy-embed-staging.yml'
   workflow_dispatch:
 
 concurrency:

@@ -15,6 +15,19 @@ const swiperBanner = fs
     .readFileSync(path.resolve(__dirname, 'node_modules/swiper/swiper.mjs'), 'utf8')
     .match(/^\/\*\*[\s\S]*?\*\//)[0];
 
+// The embed reports the same version as the WordPress plugin built from the
+// same commit: both read JOBCAPTUREPRO_VERSION in jobcapturepro.php (set with
+// scripts/set-version.sh). A missing constant fails the build rather than
+// shipping an embed that cannot say what it is.
+function pluginVersion() {
+    const match = fs
+        .readFileSync(path.resolve(__dirname, 'jobcapturepro.php'), 'utf8')
+        .match(/define\('JOBCAPTUREPRO_VERSION',\s*'([^']+)'\)/);
+    if (!match) throw new Error('Could not read JOBCAPTUREPRO_VERSION from jobcapturepro.php');
+    return match[1];
+}
+const EMBED_VERSION = pluginVersion();
+
 // Build id stamped into the embed bundle (first line of the file, and
 // customElements.get('jcp-widget').build at runtime) so whatever is live on
 // Firebase Hosting can be traced back to a commit. It is the short commit
@@ -117,12 +130,13 @@ module.exports = {
         // Registered after the Swiper banner so it ends up as the first line
         // of the embed bundle; the leading "!" keeps it through terser.
         new webpack.BannerPlugin({
-            banner: `/*! JobCapturePro embed | build ${EMBED_BUILD} */`,
+            banner: `/*! JobCapturePro embed ${EMBED_VERSION} | build ${EMBED_BUILD} */`,
             raw: true,
             entryOnly: true,
             include: [/jcp-embed/],
         }),
         new webpack.DefinePlugin({
+            __JCP_EMBED_VERSION__: JSON.stringify(EMBED_VERSION),
             __JCP_EMBED_BUILD__: JSON.stringify(EMBED_BUILD),
         }),
     ],
