@@ -22,15 +22,6 @@ fi
 
 BRANCH="release/$VERSION"
 
-# Cross-platform sed -i: BSD sed (macOS) requires an empty backup ext, GNU sed (Linux) does not.
-sed_inplace() {
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        sed -i '' "$@"
-    else
-        sed -i "$@"
-    fi
-}
-
 # Must start from the base branch (defaults to main)
 echo "Switching to $BASE_BRANCH and pulling latest..."
 git checkout "$BASE_BRANCH"
@@ -42,6 +33,14 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
     exit 1
 fi
 
+# The JS embed is built from the base branch and reports the version it finds
+# there, so the base branch should already carry the version being released.
+BASE_VERSION=$(sed -nE "s/^define\('JOBCAPTUREPRO_VERSION', '([^']+)'\).*/\1/p" jobcapturepro.php)
+VERSION_MISMATCH=""
+if [ "$BASE_VERSION" != "$VERSION" ]; then
+    VERSION_MISMATCH="yes"
+fi
+
 # Build dist files
 echo "Building dist files..."
 npm run build
@@ -50,17 +49,13 @@ npm run build
 echo "Creating branch $BRANCH..."
 git checkout -b "$BRANCH"
 
-# Bump version in jobcapturepro.php (plugin header + constant)
-sed_inplace "s/Version:           .*/Version:           $VERSION/" jobcapturepro.php
-sed_inplace "s/define('JOBCAPTUREPRO_VERSION', '.*')/define('JOBCAPTUREPRO_VERSION', '$VERSION')/" jobcapturepro.php
+# Set the version in jobcapturepro.php (plugin header + constant) and README.md
+# (Stable tag). A no-op when the base branch was already bumped.
+bash scripts/set-version.sh "$VERSION"
 
-# Bump version in README.md (Stable tag row of the metadata table)
-sed_inplace "s/^| Stable tag | .* |$/| Stable tag | $VERSION |/" README.md
-
-echo "Version bumped to $VERSION"
-
-# Force-add dist/ (ignored in .gitignore)
-git add -f dist/
+# Force-add the WP plugin dist assets (dist/ is gitignored; dist/embed
+# is the non-WordPress embed bundle and does not ship in the plugin)
+git add -f dist/js dist/css
 
 # Remove everything from git index, then re-add only prod files
 echo "Stripping dev files — keeping only prod files..."
@@ -100,8 +95,8 @@ for f in "${PROD_FILES[@]}"; do
     fi
 done
 
-# Add all dist files
-git add -f dist/
+# Add the WP plugin dist files (embed bundle excluded)
+git add -f dist/js dist/css
 
 # Commit
 git commit -m "Release $VERSION - only the prod files kept"
@@ -110,3 +105,11 @@ echo ""
 echo "Done! Release branch '$BRANCH' is ready."
 echo "Review the changes, then push with:"
 echo "  git push -u origin $BRANCH"
+
+if [ -n "$VERSION_MISMATCH" ]; then
+    echo ""
+    echo "Note: $BASE_BRANCH says version $BASE_VERSION, not $VERSION. The plugin release above is"
+    echo "correct, but the JS embed is built from $BASE_BRANCH and will keep reporting $BASE_VERSION."
+    echo "To keep them matching, bump $BASE_BRANCH as well (through a PR if it is protected):"
+    echo "  bash scripts/set-version.sh $VERSION && git commit -am 'Bump version to $VERSION'"
+fi

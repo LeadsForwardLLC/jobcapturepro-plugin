@@ -4,7 +4,7 @@ Connect your WordPress website to JobCapturePro's comprehensive job management s
 
 | | |
 | --- | --- |
-| Stable tag | 1.1.6 |
+| Stable tag | 1.1.8 |
 | Requires at least | WordPress 5.0 |
 | Tested up to | WordPress 7.1 |
 | Requires PHP | 7.4 |
@@ -112,10 +112,22 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 * Shortcodes: `public/class-jobcapturepro-shortcodes.php`
 * Templates: `includes/class-jobcapturepro-templates.php` and `templates/`
 * Core functionality: `includes/class-jobcapturepro.php`
-* Front-end sources: `src/js/` and `src/css/`, built to `dist/` by webpack
+* Front-end sources: `src/` (see below), built to `dist/` by webpack
+
+### Source layout
+
+- `src/core/` — framework-agnostic modules (API client, renderers, map/slider/pagination). Must not reference WordPress globals.
+- `src/wp/` — thin adapters that read `wp_localize_script` data and boot the core modules; built to `dist/js/` for the WP plugin.
+- `src/embed/` — the `<jcp-widget>` custom element for non-WordPress sites (Wix etc.); built to `dist/embed/jcp-embed.min.js`. See [docs/embed.md](docs/embed.md).
+- `src/css/` — the Tailwind stylesheet shared by both; built to `dist/css/` for the WP plugin and inlined into the embed bundle.
+
 ### Releasing
 
-`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), bumps the version in `jobcapturepro.php` and the **Stable tag** row above, and strips development files so only the production plugin files remain. Review the branch, then push it with `git push -u origin release/<version>`.
+The version lives in `jobcapturepro.php` (`JOBCAPTUREPRO_VERSION`) and is shared by the plugin and the JS embed. Before a release, bump it on `develop`/`main` through a normal PR with `bash scripts/set-version.sh <version>`, which also updates the plugin header and the **Stable tag** row above.
+
+`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), sets the same version there, and strips development files so only the production plugin files remain. Review the branch, then push it with `git push -u origin release/<version>`.
+
+The release contains only the WordPress plugin. The JS embed (`dist/embed/`) is never part of it; it is deployed to Firebase Hosting separately, see [docs/deploying.md](docs/deploying.md).
 
 ## Third-Party Services
 
