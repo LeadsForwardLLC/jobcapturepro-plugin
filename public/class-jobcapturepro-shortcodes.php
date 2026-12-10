@@ -26,34 +26,43 @@ class JobCaptureProShortcodes
      * These are merged before shortcode atts, so atts can override them.
      */
     private $endpoint_defaults = array(
-        'checkins' => array('minImages' => '1', 'strict' => 'false', 'sortBy' => 'jobCompletedDate', 'sortOrder' => 'DESC'),
+        'checkins' => array('minImages' => '1', 'strict' => 'false', 'sortBy' => 'jobCompletedDate', 'sortOrder' => 'DESC', 'status' => 'published'),
     );
 
     /**
-     * Render a user-friendly error message
-     * 
-     * @param string $message The error message to display
-     * @param string $error_code Optional error code for debugging
-     * @param bool $show_debug Whether to show debug information
-     * @return string HTML error message
+     * Render a visitor-friendly "content unavailable" notice.
+     *
+     * Visitors always see the same neutral copy so a backend problem does not make
+     * the page look broken (JCPWPP-50). The technical reason stays available: the
+     * error code is emitted as a data attribute, and users who can manage options
+     * also see the message and code as a small note.
+     *
+     * @param string $message    Technical description of what went wrong (shown to admins only)
+     * @param string $error_code Short machine-readable code, emitted as data-jcp-error
+     * @param bool   $show_debug Unused; kept so existing call sites keep working
+     * @return string HTML notice
      */
     private function render_error_message($message, $error_code = '', $show_debug = false)
     {
-        $debug_info = '';
-        if ($show_debug && defined('WP_DEBUG') && WP_DEBUG && current_user_can('manage_options')) {
-            $debug_info = sprintf(
-                '<small class="jobcapturepro-debug">Debug: %s</small>',
-                esc_html($error_code)
+        // Users who can manage the site see what actually went wrong; visitors never do.
+        $admin_detail = '';
+        if (current_user_can('manage_options')) {
+            $admin_detail = sprintf(
+                '<small class="jobcapturepro-debug">%s %s%s</small>',
+                esc_html__('Admin note:', 'jobcapturepro'),
+                esc_html($message),
+                $error_code !== '' ? ' (' . esc_html($error_code) . ')' : ''
             );
         }
 
         return sprintf(
-            '<div class="jobcapturepro-error" role="alert">
+            '<div class="jobcapturepro-error" role="status" data-jcp-error="%s">
                 <p>%s</p>
                 %s
             </div>',
-            esc_html($message),
-            $debug_info
+            esc_attr($error_code),
+            esc_html__('Check back later to see recent jobs in this area!', 'jobcapturepro'),
+            $admin_detail
         );
     }
 
@@ -100,6 +109,9 @@ class JobCaptureProShortcodes
      */
     private function fetch_api_data($endpoint, $atts)
     {
+        // WordPress before 6.5 passes '' (not an array) when a shortcode has no attributes
+        if (!is_array($atts)) $atts = array();
+
         // Sanitize all attributes
         $atts = array_map('sanitize_text_field', $atts);
 
@@ -266,7 +278,10 @@ class JobCaptureProShortcodes
         $checkin_id = isset($atts['checkinid']) ? JobCaptureProAdmin::sanitize_id_parameter($atts['checkinid'], 'checkin') : null;
 
         if (!$checkin_id) {
-            return '<div class="jobcapturepro-error">' . esc_html(__('No valid checkin ID provided.', 'jobcapturepro')) . '</div>';
+            return $this->render_error_message(
+                __('No valid checkin ID provided.', 'jobcapturepro'),
+                'missing_checkin_id'
+            );
         }
 
         // Fetch specific checkin using the direct endpoint
@@ -293,6 +308,8 @@ class JobCaptureProShortcodes
      */
     public function get_all_checkins($atts)
     {
+        // WordPress before 6.5 passes '' (not an array) when a shortcode has no attributes
+        if (!is_array($atts)) $atts = array();
         if (!isset($atts['pagesize'])) $atts['pagesize'] = '25';
 
         $result = $this->fetch_api_data('checkins', $atts);
@@ -332,6 +349,9 @@ class JobCaptureProShortcodes
      */
     public function get_map($atts)
     {
+        // WordPress before 6.5 passes '' (not an array) when a shortcode has no attributes
+        if (!is_array($atts)) $atts = array();
+
         // Check if companyid attribute was provided
         $company_id = isset($atts['companyid']) ? JobCaptureProAdmin::sanitize_id_parameter($atts['companyid'], 'company') : null;
 
@@ -381,10 +401,36 @@ class JobCaptureProShortcodes
     }
 
     /**
-     * Shortcode to display combined components (checkins slider + multimap)
+     * Shortcode to display combined components (multimap + checkins slider).
+     *
+     * The company info header is intentionally not rendered by this shortcode.
      */
     public function get_combined_components($atts)
     {
+        return $this->render_combined_shortcode($atts, false);
+    }
+
+    /**
+     * Shortcode to display the full layout: company info header + multimap + checkins slider.
+     *
+     * This matches the behaviour of jobcapturepro_combined prior to 1.1.8, for sites that
+     * still want the company header (for example when passing a companyid).
+     */
+    public function get_full_components($atts)
+    {
+        return $this->render_combined_shortcode($atts, true);
+    }
+
+    /**
+     * Shared implementation for the combined-style shortcodes.
+     *
+     * @param array|string $atts              Shortcode attributes (WordPress before 6.5 passes '' when none are given)
+     * @param bool         $show_company_info Whether to render the company info header above the map
+     * @return string HTML output
+     */
+    private function render_combined_shortcode($atts, $show_company_info)
+    {
+        if (!is_array($atts)) $atts = array();
         if (!isset($atts['pagesize'])) $atts['pagesize'] = '25';
 
         // Global var to pass this shortcode's attributes to the checkins pagination script
@@ -464,7 +510,7 @@ class JobCaptureProShortcodes
 
         // Check if there are any check-ins to display
         if (empty($checkins) && ($map_data['total'] ?? 0) === 0) {
-            $output = JobCaptureProTemplates::render_company_info($company_info);
+            $output = $show_company_info ? JobCaptureProTemplates::render_company_info($company_info) : '';
             $output .= $this->render_no_checkins_message();
             return $output;
         }
@@ -473,7 +519,8 @@ class JobCaptureProShortcodes
             $company_info,
             $map_data,
             $checkins,
-            $checkin_id
+            $checkin_id,
+            $show_company_info
         );
     }
 

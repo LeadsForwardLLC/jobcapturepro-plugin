@@ -25,6 +25,7 @@ export function createCheckinsPagination({ track, companyId, baseApiUrl, apiKey,
         params.set('strict', 'false');
         params.set('sortBy', 'jobCompletedDate');
         params.set('sortOrder', 'DESC');
+        params.set('status', 'published');
 
         // Append any shortcode attributes passed through
         Object.entries(scAtts).forEach(([key, value]) => {

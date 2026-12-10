@@ -6,7 +6,7 @@
 
 // Default query parameters per endpoint prefix (atts can override them)
 const ENDPOINT_DEFAULTS = {
-    checkins: { minImages: '1', strict: 'false', sortBy: 'jobCompletedDate', sortOrder: 'DESC' },
+    checkins: { minImages: '1', strict: 'false', sortBy: 'jobCompletedDate', sortOrder: 'DESC', status: 'published' },
 };
 
 export function createApiClient({ baseUrl, apiKey }) {
