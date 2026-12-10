@@ -9,12 +9,13 @@ single self-contained script: `dist/embed/jcp-embed.min.js`.
 > page markup, same as the WP plugin already does via
 > `wp_localize_script`. Per team decision (Aug 2026), the embed does
 > **not ship to customers** until the API supports domain-restricted
-> embed keys. Development and internal testing may proceed.
+> embed keys. Development and internal testing may proceed. The switch
+> to embed keys is tracked in JCPWPP-94.
 
 ## Usage
 
 ```html
-<script src="https://WIDGET_HOST_TBD/v1/jcp-embed.min.js" async></script>
+<script src="https://jobcapturepro.web.app/v1/jcp-embed.min.js" async></script>
 
 <jcp-widget
     component="combined"
@@ -32,7 +33,7 @@ API response, exactly as on WordPress.
 
 | Attribute | Meaning |
 | --- | --- |
-| `component` | `combined` (default) \| `checkins` \| `map` \| `company-info` \| `checkin` |
+| `component` | `combined` (default) \| `full` \| `checkins` \| `map` \| `company-info` \| `checkin` |
 | `api-key` | **Required.** JobCapturePro API key (Bearer token) |
 | `api-base` | Override the API base URL (defaults to production) |
 | *everything else* | Forwarded to the API as query params, mirroring WP shortcode atts. Dashes are stripped: `companyid` / `company-id`, `checkinid` / `checkin-id`, `pagesize`, `state`, … |
@@ -41,6 +42,9 @@ API response, exactly as on WordPress.
 
 - `combined` — check-ins map + slider + footer (equivalent of
   `[jobcapturepro_combined]`; deliberately no company-info header)
+- `full` — company-info header + map + slider + footer (equivalent of
+  `[jobcapturepro_full]`). The header needs `companyid`; without it the
+  company lookup has no name/address and the header is omitted.
 - `checkins` — check-ins slider with infinite pagination
   (`[jobcapturepro_checkins]`); with `checkinid` and a single result it
   renders the single check-in detail view
@@ -48,6 +52,15 @@ API response, exactly as on WordPress.
 - `company-info` — company header only (`[jobcapturepro_company_info]`, requires `companyid`)
 - `checkin` — one specific check-in as a single-card slider
   (`[jobcapturepro_checkin]`, requires `checkinid`)
+
+### When something goes wrong
+
+Like the WordPress plugin since 1.1.8, the widget never shows visitors
+a technical error. Any failure (missing `api-key`, unknown `component`,
+API unreachable, …) renders the neutral notice *"Check back later to
+see recent jobs in this area!"*. The reason is logged to the browser
+console and its code is on the notice element as `data-jcp-error`
+(`missing_api_key`, `checkins_fetch_failed`, `map_fetch_failed`, …).
 
 ## Wix integration
 
@@ -58,8 +71,9 @@ not run on free `*.wixsite.com` sites).
 2. Set *Server URL* to the hosted bundle URL, *Tag name* to `jcp-widget`.
 3. In the element's **Set Attributes** panel add `component`,
    `companyid`, and `api-key`.
-4. Size the container generously — the combined view is tall (header +
-   500px map + slider). Wix gives the element a fixed-height box.
+4. Size the container generously — the combined view is tall (500px
+   map + slider, plus the header for `full`). Wix gives the element a
+   fixed-height box.
 
 Fallback if the plan doesn't support custom elements: host a minimal
 page using the embed and add it via **Embed a Site** (iframe).
@@ -75,10 +89,15 @@ page using the embed and add it via **Embed a Site** (iframe).
 - [ ] **Google Maps key referrers** — the Maps key returned by `/map`
       must allow the customer's domain in Google Cloud Console, or the
       map renders grey.
-- [ ] **Hosting** — Firebase Hosting config + CI workflows are in the
-      repo (see *Hosting & deployment* below); the Firebase projects,
-      CI secrets, and prod custom domain still need to be created, and
-      `WIDGET_HOST_TBD` above replaced with the real host.
+- [x] **Hosting** — both Firebase projects serve the bundle (see
+      *Hosting & deployment* below).
+- [ ] **CI deploys** — the workflows only run once they are on `main`;
+      confirm the two `FIREBASE_SERVICE_ACCOUNT_*` repo secrets exist
+      (see [deploying.md](deploying.md)).
+- [ ] **Custom domain (optional)** — if the script should be served
+      from a JobCapturePro domain instead of `jobcapturepro.web.app`,
+      add it in Firebase Hosting *before* customers paste the snippet;
+      the `web.app` URL keeps working either way.
 
 ## Hosting & deployment
 
@@ -86,8 +105,8 @@ The bundle is hosted on Firebase Hosting: staging
 (`travel-app-eor5yc`) auto-deploys from `main`, production
 (`jobcapturepro`) deploys manually with approval. Customer sites
 should reference the production URL. The full runbook — manual deploy
-commands, CI setup, verification, rollback — is in
-[deploying.md](deploying.md).
+commands, CI setup, verification, rollback, and how changes to the
+embed are versioned — is in [deploying.md](deploying.md).
 
 ## Development
 

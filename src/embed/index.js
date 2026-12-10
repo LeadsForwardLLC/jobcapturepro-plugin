@@ -308,6 +308,10 @@ class JcpWidget extends HTMLElement {
     }
 }
 
+// Build id injected by webpack (see webpack.config.js). Lets anyone check
+// which build a page is running: customElements.get('jcp-widget').build
+JcpWidget.build = __JCP_EMBED_BUILD__;
+
 if (!customElements.get('jcp-widget')) {
     customElements.define('jcp-widget', JcpWidget);
 }

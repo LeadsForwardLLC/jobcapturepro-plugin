@@ -4,6 +4,7 @@ const RemoveEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
 const TerserPlugin = require('terser-webpack-plugin');
 const webpack = require('webpack');
 const fs = require('fs');
+const { execSync } = require('child_process');
 
 // Swiper's MIT banner, verbatim from the installed package (so the version in
 // it never drifts). Webpack erases the original: swiper's entry module is
@@ -13,6 +14,25 @@ const fs = require('fs');
 const swiperBanner = fs
     .readFileSync(path.resolve(__dirname, 'node_modules/swiper/swiper.mjs'), 'utf8')
     .match(/^\/\*\*[\s\S]*?\*\//)[0];
+
+// Build id stamped into the embed bundle (first line of the file, and
+// customElements.get('jcp-widget').build at runtime) so whatever is live on
+// Firebase Hosting can be traced back to a commit. It is the short commit
+// SHA, with "-dirty" appended when the working tree has uncommitted changes.
+// Deliberately no timestamp: the same commit must always build the same bytes.
+// Only the embed entry references it, so the WordPress bundles do not change
+// from commit to commit.
+function embedBuildId() {
+    const git = (cmd) => execSync(`git ${cmd}`, { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    try {
+        const sha = git('rev-parse --short=7 HEAD');
+        const dirty = git('status --porcelain --untracked-files=no') !== '';
+        return dirty ? `${sha}-dirty` : sha;
+    } catch {
+        return 'unknown';
+    }
+}
+const EMBED_BUILD = embedBuildId();
 
 module.exports = {
     entry: {
@@ -93,6 +113,17 @@ module.exports = {
             raw: true,
             entryOnly: true,
             include: [/jcp-embed/, /checkins\/slider/],
+        }),
+        // Registered after the Swiper banner so it ends up as the first line
+        // of the embed bundle; the leading "!" keeps it through terser.
+        new webpack.BannerPlugin({
+            banner: `/*! JobCapturePro embed | build ${EMBED_BUILD} */`,
+            raw: true,
+            entryOnly: true,
+            include: [/jcp-embed/],
+        }),
+        new webpack.DefinePlugin({
+            __JCP_EMBED_BUILD__: JSON.stringify(EMBED_BUILD),
         }),
     ],
 }

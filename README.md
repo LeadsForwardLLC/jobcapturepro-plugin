@@ -125,6 +125,8 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 
 `scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), bumps the version in `jobcapturepro.php` and the **Stable tag** row above, and strips development files so only the production plugin files remain. Review the branch, then push it with `git push -u origin release/<version>`.
 
+The release contains only the WordPress plugin. The JS embed (`dist/embed/`) is never part of it; it is deployed to Firebase Hosting separately, see [docs/deploying.md](docs/deploying.md).
+
 ## Third-Party Services
 
 This plugin relies on the following external services:
