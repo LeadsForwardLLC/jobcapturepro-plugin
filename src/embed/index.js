@@ -28,7 +28,7 @@ import { createCheckinsPagination } from '../core/pagination.js';
 import { initCheckinsMap } from '../core/map.js';
 import { initCardCarousels, initDescriptionToggles } from '../core/card-interactions.js';
 
-const DEFAULT_API_BASE = 'https://production--jobcapturepro.us-east4.hosted.app/api/';
+const DEFAULT_API_BASE = 'https://api.jobcapturepro.com/v1/';
 
 // The widget renders into the light DOM (matching how the WP plugin
 // behaves), so its stylesheet is injected once per document.

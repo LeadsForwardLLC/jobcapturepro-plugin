@@ -42,7 +42,7 @@ define('JOBCAPTUREPRO_VERSION', '1.1.8');
 define('JOBCAPTUREPRO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('JOBCAPTUREPRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('JOBCAPTUREPRO_PLUGIN_BASENAME', plugin_basename(__FILE__));
-define('JOBCAPTUREPRO_API_BASE_URL', 'https://production--jobcapturepro.us-east4.hosted.app/api/');
+define('JOBCAPTUREPRO_API_BASE_URL', 'https://api.jobcapturepro.com/v1/');
 
 /**
  * The code that runs during plugin activation.
