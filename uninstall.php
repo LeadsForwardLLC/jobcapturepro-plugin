@@ -24,6 +24,14 @@ function jobcapturepro_uninstall() {
 		return;
 	}
 
+	// Another copy of the plugin (under a different folder name) shares these
+	// options, so leave them in place until the last copy is deleted.
+	foreach ( array_keys( get_plugins() ) as $plugin_file ) {
+		if ( 'jobcapturepro.php' === basename( $plugin_file ) && WP_UNINSTALL_PLUGIN !== $plugin_file ) {
+			return;
+		}
+	}
+
 	// Remove plugin options
 	delete_option( 'jobcapturepro_options' );
 	
