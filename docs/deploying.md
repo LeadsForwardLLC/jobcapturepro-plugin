@@ -11,7 +11,7 @@ release path:
 
 | Deliverable | Built to | Released by | Reaches customers when |
 | --- | --- | --- | --- |
-| WordPress plugin | `dist/js/`, `dist/css/` (+ the PHP) | `scripts/release.sh <version>` → `release/<version>` branch and `jobcapturepro.zip` | the site updates the plugin |
+| WordPress plugin | `dist/js/`, `dist/css/` (+ the PHP) | `scripts/release.sh <version>` → `release/<version>` branch and a GitHub release with `jobcapturepro.zip` and `jobcapturepro-update.json` | the site updates the plugin (offered on its Plugins page from 1.1.10) |
 | JS embed | `dist/embed/jcp-embed.min.js` | the workflows below → Firebase Hosting | within ~5 minutes of a production deploy |
 
 The plugin release never contains the embed (`release.sh` adds only
@@ -147,7 +147,8 @@ a `release/*` branch. So a release goes:
    ("Bump version to 1.1.9").
 2. Cut the plugin release: `bash scripts/release.sh 1.1.9`, then run the
    two commands it prints. They push the branch and publish the GitHub
-   release with `jobcapturepro.zip` attached.
+   release with `jobcapturepro.zip` and `jobcapturepro-update.json`
+   attached, which offers the update to customers' sites.
 3. Deploy the embed from the same `main` (see *Manual deploy*).
 
 `release.sh` still sets the version on the release branch itself, so a

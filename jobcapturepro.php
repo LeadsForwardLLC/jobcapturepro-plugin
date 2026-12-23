@@ -5,7 +5,7 @@
  * Plugin URI:        https://www.jobcapturepro.com/wordpress-plugin/
  * Description:       Display job check-ins, company information, and interactive maps from your JobCapturePro account. Showcase completed work, customer reviews, and business locations with professional shortcodes.
  * Text Domain:       jobcapturepro
- * Version:           1.1.9
+ * Version:           1.1.10
  * Requires at least: 5.0
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -13,6 +13,7 @@
  * Author URI:        https://www.jobcapturepro.com/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Update URI:        https://www.jobcapturepro.com/wordpress-plugin/
  * 
  * @package JobCapturePro
  * @since   1.0.0
@@ -48,7 +49,7 @@ if (defined('JOBCAPTUREPRO_VERSION')) {
 }
 
 // Define plugin constants
-define('JOBCAPTUREPRO_VERSION', '1.1.9');
+define('JOBCAPTUREPRO_VERSION', '1.1.10');
 define('JOBCAPTUREPRO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('JOBCAPTUREPRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('JOBCAPTUREPRO_PLUGIN_BASENAME', plugin_basename(__FILE__));
