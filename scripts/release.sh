@@ -72,6 +72,7 @@ PROD_FILES=(
     admin/index.php
     includes/class-jobcapturepro-loader.php
     includes/class-jobcapturepro-templates.php
+    includes/class-jobcapturepro-updater.php
     includes/class-jobcapturepro.php
     includes/class-template-loader.php
     includes/helpers.php
@@ -101,16 +102,18 @@ git add -f dist/js dist/css
 # Commit
 git commit -m "Release $VERSION - only the prod files kept"
 
-# Build the zip customers download
+# Build the zip customers download and the version file their sites check
 bash scripts/package.sh "$BRANCH"
 
 echo ""
-echo "Done! Release branch '$BRANCH' and dist/jobcapturepro.zip are ready."
-echo "Review the changes, then push the branch and publish the release with the zip attached:"
+echo "Done! Release branch '$BRANCH', dist/jobcapturepro.zip and dist/jobcapturepro-update.json are ready."
+echo "Try the zip on a test site first: publishing offers it to every site with 1.1.10 or later,"
+echo "and sites with auto-updates on install it by themselves. Then run:"
 echo "  git push -u origin $BRANCH"
-echo "  gh release create v$VERSION dist/jobcapturepro.zip --target $BRANCH --title v$VERSION --generate-notes"
+echo "  gh release create v$VERSION dist/jobcapturepro.zip dist/jobcapturepro-update.json --target $BRANCH --title v$VERSION --generate-notes"
 echo ""
-echo "Always attach the zip: the website and the dashboard download it from the latest release."
+echo "Always attach both files. The download buttons use the zip, and sites are only offered"
+echo "the update when jobcapturepro-update.json is there."
 
 if [ -n "$VERSION_MISMATCH" ]; then
     echo ""
