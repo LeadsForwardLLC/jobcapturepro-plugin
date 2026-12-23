@@ -109,6 +109,9 @@ class JobCaptureProPlugin
 
 		// Register the admin_init hook with the corresponding function in the admin class
 		$this->loader->add_action('admin_init', $plugin_admin, 'jobcapturepro_settings_init');
+
+		// Keep the saved API key when an older copy of the plugin is deleted
+		$this->loader->add_action('pre_uninstall_plugin', $plugin_admin, 'keep_options_when_other_copy_is_deleted');
 	}
 
 	/**

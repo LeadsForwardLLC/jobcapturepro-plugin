@@ -11,7 +11,7 @@ release path:
 
 | Deliverable | Built to | Released by | Reaches customers when |
 | --- | --- | --- | --- |
-| WordPress plugin | `dist/js/`, `dist/css/` (+ the PHP) | `scripts/release.sh <version>` → `release/<version>` branch | the site updates the plugin |
+| WordPress plugin | `dist/js/`, `dist/css/` (+ the PHP) | `scripts/release.sh <version>` → `release/<version>` branch and `jobcapturepro.zip` | the site updates the plugin |
 | JS embed | `dist/embed/jcp-embed.min.js` | the workflows below → Firebase Hosting | within ~5 minutes of a production deploy |
 
 The plugin release never contains the embed (`release.sh` adds only
@@ -145,7 +145,9 @@ a `release/*` branch. So a release goes:
 
 1. Bump on `develop`/`main` through a normal PR: run the script, commit
    ("Bump version to 1.1.9").
-2. Cut the plugin release: `bash scripts/release.sh 1.1.9`.
+2. Cut the plugin release: `bash scripts/release.sh 1.1.9`, then run the
+   two commands it prints. They push the branch and publish the GitHub
+   release with `jobcapturepro.zip` attached.
 3. Deploy the embed from the same `main` (see *Manual deploy*).
 
 `release.sh` still sets the version on the release branch itself, so a
