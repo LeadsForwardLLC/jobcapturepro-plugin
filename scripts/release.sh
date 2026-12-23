@@ -105,12 +105,25 @@ git commit -m "Release $VERSION - only the prod files kept"
 # Build the zip customers download and the version file their sites check
 bash scripts/package.sh "$BRANCH"
 
+# Release tags sit on their release branches, never on main, so GitHub cannot
+# find the previous release by itself and --generate-notes falls back to an old
+# tag (v1.1.4). Name the previous release's tag so the notes cover only this one.
+git fetch --tags -q origin || echo "Warning: could not fetch tags; the previous release tag may be out of date"
+PREV_TAG=$(git tag -l 'v[0-9]*' --sort=-v:refname | grep -vxF "v$VERSION" | head -n 1)
+NOTES_START=""
+if [ -n "$PREV_TAG" ]; then
+    NOTES_START=" --notes-start-tag $PREV_TAG"
+fi
+
 echo ""
 echo "Done! Release branch '$BRANCH', dist/jobcapturepro.zip and dist/jobcapturepro-update.json are ready."
 echo "Try the zip on a test site first: publishing offers it to every site with 1.1.10 or later,"
 echo "and sites with auto-updates on install it by themselves. Then run:"
 echo "  git push -u origin $BRANCH"
-echo "  gh release create v$VERSION dist/jobcapturepro.zip dist/jobcapturepro-update.json --target $BRANCH --title v$VERSION --generate-notes"
+echo "  gh release create v$VERSION dist/jobcapturepro.zip dist/jobcapturepro-update.json --target $BRANCH --title v$VERSION --generate-notes$NOTES_START"
+if [ -n "$PREV_TAG" ]; then
+    echo "  (the notes list what changed since $PREV_TAG; check that is the previous release)"
+fi
 echo ""
 echo "Always attach both files. The download buttons use the zip, and sites are only offered"
 echo "the update when jobcapturepro-update.json is there."
