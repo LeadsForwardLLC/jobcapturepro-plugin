@@ -109,6 +109,8 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 - `docker compose run --rm cli wp plugin activate jobcapturepro` - run any WP-CLI command against the site
 - `docker compose down -v` - start fresh (also needed after pulling a newer `wordpress` image, since core lives in a volume)
 
+To test a released zip or an update instead of the code you're working on, see [testing/README.md](testing/README.md).
+
 ### Plugin Structure
 
 * Main plugin file: `jobcapturepro.php`
