@@ -43,3 +43,60 @@ function jcp_icon($name, $size = 16, $class = '')
         $icons[$name]
     );
 }
+
+/**
+ * Alt text for each of a check-in's photos, in the order of its imageUrls.
+ *
+ * Uses the alt text the API has for the photo (media[].altText, matched by
+ * URL because the two lists can differ in order and length). A photo without
+ * one gets "Roofing Installation in Chepachet, RI – photo 2", built from the
+ * check-in's first tag, town and state. Never empty, and never the same twice
+ * in one check-in. Mirrored by checkinImageAlts() in src/core/utils.js.
+ *
+ * @param array $checkin The checkin data
+ * @return string[]      Unescaped alt text, one per image URL
+ */
+function jcp_checkin_image_alts($checkin)
+{
+    $image_urls = isset($checkin['imageUrls']) && is_array($checkin['imageUrls']) ? array_values($checkin['imageUrls']) : [];
+    $media      = isset($checkin['media']) && is_array($checkin['media']) ? $checkin['media'] : [];
+
+    $alt_by_url = [];
+    foreach ($media as $item) {
+        $alt = trim((string) ($item['altText'] ?? ''));
+        if ($alt === '') {
+            continue;
+        }
+        foreach (['webUrl', 'url'] as $key) {
+            if (! empty($item[$key]) && ! isset($alt_by_url[$item[$key]])) {
+                $alt_by_url[$item[$key]] = $alt;
+            }
+        }
+    }
+
+    // Same town and state as the "Near ..." line on the card
+    $address_parts = explode(',', $checkin['address'] ?? '');
+    $city          = trim($address_parts[1] ?? '');
+    $state         = substr(trim($address_parts[2] ?? ''), 0, 2);
+
+    $fallback = trim((string) ($checkin['tags'][0]['tag'] ?? ''));
+    if ($fallback === '') {
+        $fallback = trim((string) ($checkin['industry'] ?? ''));
+    }
+    if ($fallback === '') {
+        $fallback = 'Completed job';
+    }
+    // An address with no street holds the state where the town would be
+    if (strlen($city) > 2 && $state !== '') {
+        $fallback .= ' in ' . $city . ', ' . $state;
+    }
+
+    $alts = [];
+    foreach ($image_urls as $i => $url) {
+        $alt      = $alt_by_url[$url] ?? $fallback;
+        $repeated = in_array($alt, $alts, true) || (! isset($alt_by_url[$url]) && count($image_urls) > 1);
+        $alts[]   = $repeated ? $alt . ' – photo ' . ($i + 1) : $alt;
+    }
+
+    return $alts;
+}

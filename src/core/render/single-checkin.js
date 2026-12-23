@@ -1,5 +1,5 @@
 import { lucideSvg, Calendar, MapPin, User, Star, CircleCheck, Zap } from '../icons.js';
-import { escapeHtml, formatCheckinDate } from '../utils.js';
+import { escapeHtml, formatCheckinDate, checkinImageAlts } from '../utils.js';
 
 /**
  * Single check-in detail view; mirrors templates/single-checkin.php,
@@ -45,11 +45,12 @@ export function renderSingleCheckin(checkin, companyInfo = {}) {
 
     // Header images
     const heroImage = checkin.imageUrls?.[0];
+    const imageAlts = checkinImageAlts(checkin);
     const heroThumbHtml = heroImage
-        ? `<img class="jcp-hero-img jcp:w-20 jcp:h-20 jcp:object-cover jcp:rounded-full" src="${escapeHtml(heroImage)}" alt="${escapeHtml(title)}">`
+        ? `<img class="jcp-hero-img jcp:w-20 jcp:h-20 jcp:object-cover jcp:rounded-full" src="${escapeHtml(heroImage)}" alt="${escapeHtml(imageAlts[0])}">`
         : '';
     const heroFullHtml = heroImage
-        ? `<img class="jcp-hero-img jcp:my-4 jcp:shadow-[0_2px_8px_rgba(0,0,0,0.1)] jcp:w-full jcp:h-auto jcp:object-cover jcp:border-b jcp:border-[#eee] jcp:rounded-xl jcp:mb-6" src="${escapeHtml(checkin.imageUrls?.[1] || heroImage)}" alt="${escapeHtml(title)}">`
+        ? `<img class="jcp-hero-img jcp:my-4 jcp:shadow-[0_2px_8px_rgba(0,0,0,0.1)] jcp:w-full jcp:h-auto jcp:object-cover jcp:border-b jcp:border-[#eee] jcp:rounded-xl jcp:mb-6" src="${escapeHtml(checkin.imageUrls?.[1] || heroImage)}" alt="${escapeHtml(imageAlts[checkin.imageUrls?.[1] ? 1 : 0])}">`
         : '';
 
     // Review section
