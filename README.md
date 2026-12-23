@@ -4,7 +4,7 @@ Connect your WordPress website to JobCapturePro's comprehensive job management s
 
 | | |
 | --- | --- |
-| Stable tag | 1.1.8 |
+| Stable tag | 1.1.9 |
 | Requires at least | WordPress 5.0 |
 | Tested up to | WordPress 7.1 |
 | Requires PHP | 7.4 |
@@ -57,11 +57,13 @@ All shortcodes support `companyid` and `checkinid` parameters for targeted displ
 
 ## Installation
 
-1. Upload the `jobcapturepro-plugin` folder to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
+1. Download [jobcapturepro.zip](https://github.com/LeadsForwardLLC/jobcapturepro-plugin/releases/latest/download/jobcapturepro.zip). GitHub's own "Source code" and "Download ZIP" links are not the built plugin.
+2. In WordPress, go to Plugins > Add Plugin > Upload Plugin, choose the zip, then install and activate it
 3. Go to Settings > General and configure your JobCapturePro API settings
 4. Enter your JobCapturePro API key (obtain from your JobCapturePro account dashboard)
 5. Use the provided shortcodes on any post or page to display your job data
+
+To update, upload the new zip the same way. If WordPress offers to replace the current plugin, accept. If it installs a second copy instead, activate the new copy (this switches the old one off), then delete the old one. Your API key is kept.
 
 ## Frequently Asked Questions
 
@@ -125,7 +127,9 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 
 The version lives in `jobcapturepro.php` (`JOBCAPTUREPRO_VERSION`) and is shared by the plugin and the JS embed. Before a release, bump it on `develop`/`main` through a normal PR with `bash scripts/set-version.sh <version>`, which also updates the plugin header and the **Stable tag** row above.
 
-`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), sets the same version there, and strips development files so only the production plugin files remain. Review the branch, then push it with `git push -u origin release/<version>`.
+`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), sets the same version there, and strips development files so only the production plugin files remain. It then packages that branch as `dist/jobcapturepro.zip` and prints the two commands that push the branch and publish the GitHub release with the zip attached.
+
+Always attach `jobcapturepro.zip` to the release. The website and the dashboard download it from the latest release, so a release without it breaks their download buttons. `scripts/package.sh <tag>` rebuilds the zip for an existing release.
 
 The release contains only the WordPress plugin. The JS embed (`dist/embed/`) is never part of it; it is deployed to Firebase Hosting separately, see [docs/deploying.md](docs/deploying.md).
 

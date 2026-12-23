@@ -13,6 +13,7 @@ $timestamp     = strtotime($checkin['jobCompletedDate'] ?? $checkin['createdAt']
 $image_urls    = $checkin['imageUrls'] ?? [];
 $has_images    = ! empty($image_urls) && is_array($image_urls);
 $has_gallery   = $has_images && count($image_urls) > 1;
+$image_alts    = jcp_checkin_image_alts($checkin);
 
 ?>
 
@@ -24,7 +25,7 @@ $has_gallery   = $has_images && count($image_urls) > 1;
             <?php foreach ($image_urls as $i => $url) : ?>
                 <div class="jcp-plugin-card__slide <?php echo $i === 0 ? 'jcp:opacity-100 jcp:visible' : 'jcp:opacity-0 jcp:invisible'; ?>">
                     <img src="<?php echo esc_url($url); ?>"
-                         alt=""
+                         alt="<?php echo esc_attr($image_alts[$i] ?? ''); ?>"
                          width="400"
                          height="260"
                          loading="<?php echo $i === 0 ? 'eager' : 'lazy'; ?>">

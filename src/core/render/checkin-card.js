@@ -1,5 +1,5 @@
 import { lucideSvg, Calendar, MapPin, ChevronLeft, ChevronRight } from '../icons.js';
-import { escapeHtml, nl2br, formatCheckinDate, cityStateFromAddress } from '../utils.js';
+import { escapeHtml, nl2br, formatCheckinDate, cityStateFromAddress, checkinImageAlts } from '../utils.js';
 
 /**
  * Consolidated check-in card renderers.
@@ -10,16 +10,18 @@ import { escapeHtml, nl2br, formatCheckinDate, cityStateFromAddress } from '../u
  * renderCardSkeleton()   — loading placeholder.
  */
 
-function buildGallery(imageUrls, { withDimensions = false } = {}) {
+function buildGallery(checkin, { withDimensions = false } = {}) {
+    const imageUrls = Array.isArray(checkin.imageUrls) ? checkin.imageUrls : [];
     const hasImages = imageUrls.length > 0;
     if (!hasImages) return '';
 
     const hasGallery = imageUrls.length > 1;
+    const imageAlts = checkinImageAlts(checkin);
     const dimensionAttrs = withDimensions ? ' width="400" height="260"' : '';
 
     const slidesHtml = imageUrls.map((url, i) => `
                 <div class="jcp-plugin-card__slide ${i === 0 ? 'jcp:opacity-100 jcp:visible' : 'jcp:opacity-0 jcp:invisible'}">
-                    <img src="${escapeHtml(url)}" alt=""${dimensionAttrs} loading="${i === 0 ? 'eager' : 'lazy'}">
+                    <img src="${escapeHtml(url)}" alt="${escapeHtml(imageAlts[i])}"${dimensionAttrs} loading="${i === 0 ? 'eager' : 'lazy'}">
                 </div>`).join('');
 
     const navHtml = hasGallery ? `
@@ -47,12 +49,11 @@ function buildGallery(imageUrls, { withDimensions = false } = {}) {
 }
 
 export function renderCheckinCard(checkin) {
-    const imageUrls = Array.isArray(checkin.imageUrls) ? checkin.imageUrls : [];
     const formattedDate = formatCheckinDate(checkin.jobCompletedDate || checkin.createdAt) || '';
 
     return `
         <article class="jcp-plugin-card swiper-slide jcp:group jcp:bg-white jcp:rounded-2xl jcp:p-2 jcp:border jcp:border-[#e5e7eb] jcp:shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_-4px_rgba(0,0,0,0.06)] jcp:transition-transform jcp:duration-200 jcp:hover:-translate-y-0.5">
-            ${buildGallery(imageUrls, { withDimensions: true })}
+            ${buildGallery(checkin, { withDimensions: true })}
             <div class="jcp-plugin-card__body jcp:p-4">
                 <p class="jcp-plugin-card__description jcp:line-clamp-4 jcp:overflow-hidden" data-desc-text>${nl2br(checkin.description || '')}</p>
                 <button type="button" class="jcp-plugin-card__toggle jcp:border-0 jcp:bg-transparent jcp:text-accent jcp:text-sm jcp:font-semibold jcp:p-0 jcp:cursor-pointer jcp:hover:underline" data-desc-toggle hidden aria-expanded="false">Read more</button>
@@ -72,12 +73,11 @@ export function renderCheckinCard(checkin) {
 }
 
 export function renderInfoWindowCard(checkin) {
-    const imageUrls = Array.isArray(checkin.imageUrls) ? checkin.imageUrls : [];
     const dateDisplay = formatCheckinDate(checkin.jobCompletedDate || checkin.createdAt) || 'Date not available';
 
     return `
         <article class="jcp-plugin-card jcp:min-w-0 jcp:bg-white jcp:overflow-hidden jcp:max-w-[350px]">
-            ${buildGallery(imageUrls)}
+            ${buildGallery(checkin)}
             <div class="jcp-plugin-card__body jcp:pt-4 jcp:px-1">
                 ${checkin.description ? `
                     <p class="jcp-plugin-card__description">${nl2br(checkin.description)}</p>

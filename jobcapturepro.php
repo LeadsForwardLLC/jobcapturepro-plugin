@@ -5,7 +5,7 @@
  * Plugin URI:        https://www.jobcapturepro.com/wordpress-plugin/
  * Description:       Display job check-ins, company information, and interactive maps from your JobCapturePro account. Showcase completed work, customer reviews, and business locations with professional shortcodes.
  * Text Domain:       jobcapturepro
- * Version:           1.1.8
+ * Version:           1.1.9
  * Requires at least: 5.0
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -37,33 +37,32 @@ if (! defined('WPINC')) {
 	die;
 }
 
+// Another copy of the plugin, installed under a different folder name, is
+// already active. Activating this copy takes over from it instead of failing
+// on duplicate definitions; settings are shared, so the API key carries over.
+if (defined('JOBCAPTUREPRO_VERSION')) {
+	register_activation_hook(__FILE__, function () {
+		deactivate_plugins(JOBCAPTUREPRO_PLUGIN_BASENAME);
+	});
+	return;
+}
+
 // Define plugin constants
-define('JOBCAPTUREPRO_VERSION', '1.1.8');
+define('JOBCAPTUREPRO_VERSION', '1.1.9');
 define('JOBCAPTUREPRO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('JOBCAPTUREPRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('JOBCAPTUREPRO_PLUGIN_BASENAME', plugin_basename(__FILE__));
-define('JOBCAPTUREPRO_API_BASE_URL', 'https://production--jobcapturepro.us-east4.hosted.app/api/');
+define('JOBCAPTUREPRO_API_BASE_URL', 'https://api.jobcapturepro.com/v1/');
 
-/**
- * The code that runs during plugin activation.
- */
-function activate_jobcapturepro()
-{
-	// Flush rewrite rules to ensure shortcodes work properly
+// Flush rewrite rules on activation and deactivation. Closures, not named
+// functions: PHP declares named functions even when the check above returns
+// early, which would clash with the copy that is already active.
+register_activation_hook(__FILE__, function () {
 	flush_rewrite_rules();
-}
-
-/**
- * The code that runs during plugin deactivation.
- */
-function deactivate_jobcapturepro()
-{
-	// Clean up rewrite rules
+});
+register_deactivation_hook(__FILE__, function () {
 	flush_rewrite_rules();
-}
-
-register_activation_hook(__FILE__, 'activate_jobcapturepro');
-register_deactivation_hook(__FILE__, 'deactivate_jobcapturepro');
+});
 
 /**
  * The core plugin class that is used to define 
@@ -78,10 +77,4 @@ require plugin_dir_path(__FILE__) . 'includes/class-jobcapturepro.php';
  * then kicking off the plugin from this point in the file does
  * not affect the page life cycle.
  */
-function run_jobcapturepro()
-{
-	$plugin = new JobCaptureProPlugin();
-	$plugin->run();
-}
-
-run_jobcapturepro();
+(new JobCaptureProPlugin())->run();

@@ -80,6 +80,31 @@ class JobCaptureProAdmin
 	}
 
 	/**
+	 * Keep the saved API key when another copy of the plugin is deleted.
+	 *
+	 * Up to 1.1.8, deleting any copy clears the options that all copies share.
+	 *
+	 * @param string $plugin_file The plugin being uninstalled, relative to the plugins directory.
+	 */
+	function keep_options_when_other_copy_is_deleted($plugin_file)
+	{
+		if ('jobcapturepro.php' !== basename($plugin_file) || JOBCAPTUREPRO_PLUGIN_BASENAME === $plugin_file) {
+			return;
+		}
+
+		$options = get_option('jobcapturepro_options');
+		if (false === $options) {
+			return;
+		}
+
+		add_action('delete_option_jobcapturepro_options', function () use ($options) {
+			// The sanitize callback only accepts saves from the settings form
+			unregister_setting('general', 'jobcapturepro_options');
+			add_option('jobcapturepro_options', $options);
+		});
+	}
+
+	/**
 	 * JobCapturePro admin section callback function.
 	 */
 	function jobcapturepro_section_developers_callback($args)
