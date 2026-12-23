@@ -4,7 +4,7 @@ Connect your WordPress website to JobCapturePro's comprehensive job management s
 
 | | |
 | --- | --- |
-| Stable tag | 1.1.9 |
+| Stable tag | 1.1.10 |
 | Requires at least | WordPress 5.0 |
 | Tested up to | WordPress 7.1 |
 | Requires PHP | 7.4 |
@@ -63,7 +63,9 @@ All shortcodes support `companyid` and `checkinid` parameters for targeted displ
 4. Enter your JobCapturePro API key (obtain from your JobCapturePro account dashboard)
 5. Use the provided shortcodes on any post or page to display your job data
 
-To update, upload the new zip the same way. If WordPress offers to replace the current plugin, accept. If it installs a second copy instead, activate the new copy (this switches the old one off), then delete the old one. Your API key is kept.
+From version 1.1.10, new versions appear on the Plugins page like any other update, and you can turn on auto-updates there.
+
+To update from an older version, upload the new zip the same way. If WordPress offers to replace the current plugin, accept. If it installs a second copy instead, activate the new copy (this switches the old one off), then delete the old one. Your API key is kept.
 
 ## Frequently Asked Questions
 
@@ -127,9 +129,24 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 
 The version lives in `jobcapturepro.php` (`JOBCAPTUREPRO_VERSION`) and is shared by the plugin and the JS embed. Before a release, bump it on `develop`/`main` through a normal PR with `bash scripts/set-version.sh <version>`, which also updates the plugin header and the **Stable tag** row above.
 
-`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), sets the same version there, and strips development files so only the production plugin files remain. It then packages that branch as `dist/jobcapturepro.zip` and prints the two commands that push the branch and publish the GitHub release with the zip attached.
+`scripts/release.sh <version> [base-branch]` builds `dist/`, creates `release/<version>` from the base branch (default `main`), sets the same version there, and strips development files so only the production plugin files remain. It then builds `dist/jobcapturepro.zip` and `dist/jobcapturepro-update.json` from that branch and prints the two commands that push the branch and publish the GitHub release with both files attached.
 
-Always attach `jobcapturepro.zip` to the release. The website and the dashboard download it from the latest release, so a release without it breaks their download buttons. `scripts/package.sh <tag>` rebuilds the zip for an existing release.
+Always attach both files, with the tag `v<version>`:
+
+- `jobcapturepro.zip`: the website and the dashboard download it from the latest release, so a release without it breaks their download buttons.
+- `jobcapturepro-update.json`: installed plugins (1.1.10 and later) read it to see whether there is a newer version. Without it, sites are not offered the update.
+
+`scripts/package.sh <tag>` rebuilds both for an existing release.
+
+### How sites get updates
+
+Publishing a release offers it to every site with 1.1.10 or later. WordPress checks about twice a day and when someone opens the Plugins page (at most hourly there), and sites with auto-updates on install it by themselves. So try the zip on a test site **before** publishing.
+
+- **To withdraw a bad release**, mark the previous one as latest: `gh release edit v<previous> --latest`. Sites that already updated stay on the bad version, because WordPress never goes back to a lower number. Publish a fix with a higher version for them.
+- **Keep the repository public and under this name.** The address is built into the installed plugins (`includes/class-jobcapturepro-updater.php`). If the repository becomes private, sites keep working but stop seeing updates. GitHub redirects a renamed repository until another one takes the old name.
+- **To move releases elsewhere**, first publish a version here that has the new address, and keep this address working until sites have updated.
+- **Whoever can publish a release here can run code on customers' sites.** Keep write access to the repository small and require two-factor sign-in.
+- A copy that is a git checkout, such as the local environment above, is never offered updates, because an update would delete it.
 
 The release contains only the WordPress plugin. The JS embed (`dist/embed/`) is never part of it; it is deployed to Firebase Hosting separately, see [docs/deploying.md](docs/deploying.md).
 
@@ -142,6 +159,12 @@ This plugin relies on the following external services:
 - Data transmitted: API key, company ID, check-in ID parameters
 - Terms of Service: https://www.jobcapturepro.com/terms-of-service
 - Privacy Policy: https://www.jobcapturepro.com/privacy-policy
+
+**GitHub** (https://github.com)
+- Purpose: Check for new versions of this plugin and download them
+- Data transmitted: Server IP address and plugin version on each check, plus the site address and WordPress version when WordPress downloads an update
+- Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+- Privacy Policy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 
 **Google Maps API** (https://maps.googleapis.com)
 - Purpose: Displaying interactive maps with location markers

@@ -90,6 +90,11 @@ class JobCaptureProPlugin
 		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-template-loader.php';
 
 		/**
+		 * The class responsible for offering new releases on the Plugins page
+		 */
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-jobcapturepro-updater.php';
+
+		/**
 		 * Global helper functions (icons, etc.)
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/helpers.php';
@@ -112,6 +117,9 @@ class JobCaptureProPlugin
 
 		// Keep the saved API key when an older copy of the plugin is deleted
 		$this->loader->add_action('pre_uninstall_plugin', $plugin_admin, 'keep_options_when_other_copy_is_deleted');
+
+		// Offer new releases on the Plugins page
+		(new JobCaptureProUpdater())->register($this->loader);
 	}
 
 	/**
