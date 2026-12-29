@@ -12,10 +12,11 @@ if (! defined('ABSPATH')) {
 
         <div class="swiper">
             <div class="swiper-wrapper" id="jcp-plugin-slider-track">
-                <?php foreach ($checkins as $checkin) :
+                <?php foreach (array_values($checkins) as $i => $checkin) :
                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plugin-controlled template output
                     echo JobCapturePro_Template::render_template('checkin-card', [
-                        'checkin' => $checkin,
+                        'checkin'     => $checkin,
+                        'eager_image' => $i < 3, // At most three cards are in view (slidesPerView in src/core/slider.js)
                     ]);
                 endforeach; ?>
             </div>

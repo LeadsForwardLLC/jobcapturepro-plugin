@@ -27,11 +27,15 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
     timeZone: 'UTC',
 });
 
-export function formatCheckinDate(timestamp) {
-    if (!timestamp) return null;
-    const date = new Date(timestamp);
-    if (isNaN(date.getTime())) return null;
-    return DATE_FORMAT.format(date);
+/**
+ * A check-in's date as <time datetime="2026-09-17">September 17, 2026</time>,
+ * or the escaped fallback text when there is no valid date. Mirrors
+ * jcp_checkin_date_html() in includes/helpers.php.
+ */
+export function checkinDateHtml(checkin, fallback = '') {
+    const date = new Date(checkin.jobCompletedDate || checkin.createdAt || NaN);
+    if (isNaN(date.getTime())) return escapeHtml(fallback);
+    return `<time datetime="${date.toISOString().slice(0, 10)}">${escapeHtml(DATE_FORMAT.format(date))}</time>`;
 }
 
 // "123 Main St, Venice, FL 34285" → "Venice, FL" (mirrors checkin-card.php)
@@ -44,14 +48,23 @@ export function cityStateFromAddress(address) {
 }
 
 /**
- * Alt text for each of a check-in's photos, in the order of its imageUrls.
+ * A check-in's photos in their original order, each URL once (older check-ins
+ * can list the same photo several times). Mirrors jcp_checkin_image_urls() in
+ * includes/helpers.php.
+ */
+export function checkinImageUrls(checkin) {
+    return Array.isArray(checkin.imageUrls) ? [...new Set(checkin.imageUrls)] : [];
+}
+
+/**
+ * Alt text for each of a check-in's photos, in the order of checkinImageUrls().
  * Mirrors jcp_checkin_image_alts() in includes/helpers.php: the API's alt text
  * for the photo when it has one (media[].altText, matched by URL), else
  * "Roofing Installation in Chepachet, RI – photo 2". Never empty, and never
  * the same twice in one check-in.
  */
 export function checkinImageAlts(checkin) {
-    const imageUrls = Array.isArray(checkin.imageUrls) ? checkin.imageUrls : [];
+    const imageUrls = checkinImageUrls(checkin);
     const media = Array.isArray(checkin.media) ? checkin.media : [];
 
     const altByUrl = new Map();
