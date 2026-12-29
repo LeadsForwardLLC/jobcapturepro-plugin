@@ -27,6 +27,7 @@ class JobCaptureProShortcodes
      */
     private $endpoint_defaults = array(
         'checkins' => array('minImages' => '1', 'strict' => 'false', 'sortBy' => 'jobCompletedDate', 'sortOrder' => 'DESC', 'status' => 'published'),
+        'map' => array('status' => 'published'),
     );
 
     /**
@@ -397,7 +398,7 @@ class JobCaptureProShortcodes
             return $this->render_no_checkins_message();
         }
 
-        return JobCaptureProTemplates::render_map_conditionally($map_data, $company_info);
+        return JobCaptureProTemplates::render_map_conditionally($map_data, $company_info, $atts);
     }
 
     /**

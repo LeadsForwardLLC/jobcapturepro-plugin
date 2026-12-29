@@ -151,16 +151,17 @@ class JobCaptureProTemplates
      * 
      * @param string|null $checkin_id The checkin ID if filtering for a specific checkin
      * @param array $response_data The API response data containing locations and maps API key
+     * @param array|null $sc_atts Shortcode attributes for later map pages (defaults to the combined shortcode's)
      * @return string HTML output for the map
      */
-    public static function render_map_conditionally($map_data, $company_info = array())
+    public static function render_map_conditionally($map_data, $company_info = array(), $sc_atts = null)
     {
         // Extract locations and maps API key from response
         $locations = isset($map_data['locations']) ? $map_data['locations'] : [];
         $maps_api_key = isset($map_data['googleMapsApiKey']['value']) ? $map_data['googleMapsApiKey']['value'] : '';
 
         // Render the map
-        return JobCaptureProTemplates::render_map($locations, $maps_api_key, $company_info, $map_data);
+        return JobCaptureProTemplates::render_map($locations, $maps_api_key, $company_info, $map_data, $sc_atts);
     }
 
 
@@ -307,12 +308,14 @@ class JobCaptureProTemplates
      * Generate HTML for a Google Maps map with multiple markers
      * 
      * @param array $locations The location data as defined by geopoints in RFC 7946
+     * @param array|null $sc_atts Shortcode attributes the map script sends when it fetches later pages
      * @return string HTML for a Google Maps map with multiple markers
      */
-    public static function render_map($locations, $maps_api_key, $company_info = array(), $map_data = array())
+    public static function render_map($locations, $maps_api_key, $company_info = array(), $map_data = array(), $sc_atts = null)
     {
-        // Check for required fields
-        if (empty($locations)) {
+        // Nothing to pin: leave the map out, as the JS embed does, instead of
+        // drawing an empty one centered on 0,0
+        if (empty($locations['features'])) {
             return '';
         }
 
@@ -385,7 +388,7 @@ class JobCaptureProTemplates
                 'totalPages'  => $map_data['totalPages'] ?? 1,
                 'pageSize'    => $map_data['pageSize'] ?? 100,
                 'companyId'   => $company_info['id'] ?? null,
-                'scAtts'      => $jcp_combined_sc_atts ?? array(),
+                'scAtts'      => $sc_atts ?? $jcp_combined_sc_atts ?? array(),
             )
         );
 

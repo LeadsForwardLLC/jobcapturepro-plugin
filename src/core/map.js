@@ -111,7 +111,8 @@ export async function initCheckinsMap(mapEl, config) {
         // Progressively fetch remaining map pages if there are more
         if (config.hasNext) {
             const fetchPage = async (page) => {
-                const params = new URLSearchParams({ page, pageSize: config.pageSize });
+                // Published by default, like the first page (shortcode atts below can override it)
+                const params = new URLSearchParams({ page, pageSize: config.pageSize, status: 'published' });
                 if (config.companyId) {
                     params.set('companyId', config.companyId);
                 }
