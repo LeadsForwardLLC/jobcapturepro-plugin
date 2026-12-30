@@ -45,8 +45,11 @@ function jcp_icon($name, $size = 16, $class = '')
 }
 
 /**
- * A check-in's photos in their original order, each URL once.
+ * The photos a check-in shows, in their original order, each URL once.
  *
+ * The API's imageUrls (at most five) also lists photos marked as not visible.
+ * When a check-in has any of those, its photos come from media[] instead: the
+ * first five visible ones, using the web-sized copy when there is one.
  * Older check-ins can list the same photo several times. Everything that shows
  * photos reads this list, so photos, dots and alt text always line up.
  * Mirrored by checkinImageUrls() in src/core/utils.js.
@@ -56,6 +59,25 @@ function jcp_icon($name, $size = 16, $class = '')
  */
 function jcp_checkin_image_urls($checkin)
 {
+    $media      = isset($checkin['media']) && is_array($checkin['media']) ? $checkin['media'] : [];
+    $has_hidden = false;
+    $visible    = [];
+
+    foreach ($media as $item) {
+        if (($item['type'] ?? 'image') !== 'image') {
+            continue;
+        }
+        if (! empty($item['hidden'])) {
+            $has_hidden = true;
+            continue;
+        }
+        $visible[] = ! empty($item['webUrl']) ? $item['webUrl'] : ($item['url'] ?? '');
+    }
+
+    if ($has_hidden) {
+        return array_slice(array_values(array_unique(array_filter($visible))), 0, 5);
+    }
+
     $image_urls = $checkin['imageUrls'] ?? [];
 
     return is_array($image_urls) ? array_values(array_unique($image_urls)) : [];
@@ -161,13 +183,16 @@ function jcp_checkin_image_alts($checkin)
 function jcp_checkin_before_after_photos($checkin)
 {
     $media = isset($checkin['media']) && is_array($checkin['media']) ? $checkin['media'] : [];
+    $media = array_filter($media, function ($item) {
+        return empty($item['hidden']);
+    });
     $urls  = ['before' => [], 'after' => []];
 
     foreach ($media as $item) {
         $phase = $item['phase'] ?? '';
         $url   = ! empty($item['webUrl']) ? $item['webUrl'] : ($item['url'] ?? '');
 
-        if (! isset($urls[$phase]) || ! empty($item['hidden']) || ($item['type'] ?? 'image') !== 'image' || $url === '') {
+        if (! isset($urls[$phase]) || ($item['type'] ?? 'image') !== 'image' || $url === '') {
             continue;
         }
         if (! in_array($url, $urls[$phase], true)) {
@@ -180,7 +205,7 @@ function jcp_checkin_before_after_photos($checkin)
     }
 
     // Alt text for both sets together, so that no two photos share it
-    $shown      = ['imageUrls' => array_merge($urls['before'], $urls['after'])] + $checkin;
+    $shown      = ['imageUrls' => array_merge($urls['before'], $urls['after']), 'media' => $media] + $checkin;
     $alt_by_url = array_combine(jcp_checkin_image_urls($shown), jcp_checkin_image_alts($shown));
 
     return array_map(function ($phase_urls) use ($alt_by_url) {

@@ -48,11 +48,24 @@ export function cityStateFromAddress(address) {
 }
 
 /**
- * A check-in's photos in their original order, each URL once (older check-ins
- * can list the same photo several times). Mirrors jcp_checkin_image_urls() in
- * includes/helpers.php.
+ * The photos a check-in shows, in their original order, each URL once (older
+ * check-ins can list the same photo several times). imageUrls also lists
+ * photos marked as not visible, so a check-in with any of those shows its
+ * first five visible photos from media[] instead. Mirrors
+ * jcp_checkin_image_urls() in includes/helpers.php.
  */
 export function checkinImageUrls(checkin) {
+    const media = Array.isArray(checkin.media) ? checkin.media : [];
+    const photos = media.filter((item) => (item?.type ?? 'image') === 'image');
+
+    if (photos.some((item) => item?.hidden)) {
+        const visible = photos
+            .filter((item) => !item?.hidden)
+            .map((item) => item?.webUrl || item?.url)
+            .filter(Boolean);
+        return [...new Set(visible)].slice(0, 5);
+    }
+
     return Array.isArray(checkin.imageUrls) ? [...new Set(checkin.imageUrls)] : [];
 }
 
