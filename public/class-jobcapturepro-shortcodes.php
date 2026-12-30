@@ -275,6 +275,45 @@ class JobCaptureProShortcodes
      */
     public function get_checkin($atts)
     {
+        return $this->render_checkin_shortcode($atts, function ($checkin) {
+            return JobCaptureProTemplates::render_checkins_slider([$checkin]);
+        });
+    }
+
+    /**
+     * Shortcode to display a specific checkin's before and after photos.
+     *
+     * Needs at least one photo tagged "before" and one tagged "after". Without
+     * them it shows the same card as jobcapturepro_checkin.
+     */
+    public function get_before_after($atts)
+    {
+        return $this->render_checkin_shortcode($atts, function ($checkin) {
+            // The API returns a check-in asked for by ID whatever its status
+            if (($checkin['status'] ?? '') !== 'published') {
+                return $this->render_error_message(
+                    __('This check-in is not published, so its photos are not shown.', 'jobcapturepro'),
+                    'checkin_not_published'
+                );
+            }
+
+            $photos = jcp_checkin_before_after_photos($checkin);
+
+            return $photos
+                ? JobCaptureProTemplates::render_before_after($checkin, $photos)
+                : JobCaptureProTemplates::render_checkins_slider([$checkin]);
+        });
+    }
+
+    /**
+     * Shared implementation for the shortcodes that show one checkin by ID.
+     *
+     * @param array|string $atts   Shortcode attributes; checkinid is required
+     * @param callable     $render Gets the checkin data, returns HTML
+     * @return string HTML output
+     */
+    private function render_checkin_shortcode($atts, $render)
+    {
         // Check if checkinid attribute was provided
         $checkin_id = isset($atts['checkinid']) ? JobCaptureProAdmin::sanitize_id_parameter($atts['checkinid'], 'checkin') : null;
 
@@ -301,7 +340,7 @@ class JobCaptureProShortcodes
             return $this->render_no_checkins_message();
         }
 
-        return JobCaptureProTemplates::render_checkins_slider([$checkin]);
+        return $render($checkin);
     }
 
     /**

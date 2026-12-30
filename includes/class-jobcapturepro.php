@@ -132,6 +132,7 @@ class JobCaptureProPlugin
 
 		// Register the new shortcodes with proper plugin prefix
 		$this->loader->add_shortcode('jobcapturepro_checkin', $plugin_shortcodes, 'get_checkin');
+		$this->loader->add_shortcode('jobcapturepro_before_after', $plugin_shortcodes, 'get_before_after');
 		$this->loader->add_shortcode('jobcapturepro_checkins', $plugin_shortcodes, 'get_all_checkins');
 		$this->loader->add_shortcode('jobcapturepro_map', $plugin_shortcodes, 'get_map');
 		$this->loader->add_shortcode('jobcapturepro_company_info', $plugin_shortcodes, 'get_company_info');

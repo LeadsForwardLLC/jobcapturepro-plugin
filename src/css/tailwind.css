@@ -100,6 +100,48 @@
     @apply jcp:font-semibold jcp:text-[#111827] jcp:ml-auto;
 }
 
+/* --- Before / After --- */
+
+.jcp-before-after {
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Side by side when there is room for two photos, else stacked. Goes by the
+   width of the column the shortcode is in, not of the screen. */
+.jcp-before-after__photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 8px;
+}
+
+.jcp-before-after__photo {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Taller than on the cards, so less of each photo is cropped */
+.jcp-before-after__photo .jcp-plugin-card__gallery {
+    aspect-ratio: 4 / 3;
+}
+
+.jcp-before-after__label {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: rgba(17, 24, 39, 0.8);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
 /* --- Checkins Slider --- */
 
 .jcp-plugin-slider__btn {

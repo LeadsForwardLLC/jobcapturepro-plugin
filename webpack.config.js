@@ -53,6 +53,7 @@ module.exports = {
         'js/map': './src/wp/map.js',
         'js/checkins/checkins-pagination': './src/wp/checkins-pagination.js',
         'js/checkins/slider': './src/wp/checkins-slider.js',
+        'js/checkins/card-interactions': './src/wp/card-interactions.js',
         'css/tailwind': './src/css/tailwind.css',
         // Self-contained embed for non-WordPress sites (Wix etc.)
         'embed/jcp-embed': './src/embed/index.js',

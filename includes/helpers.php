@@ -144,3 +144,48 @@ function jcp_checkin_image_alts($checkin)
 
     return $alts;
 }
+
+/**
+ * A check-in's before and after photos, by the tag each photo has in JobCapturePro.
+ *
+ * Reads media[].phase from the API, which is "before", "during", "after" or
+ * null. Leaves out photos marked as not visible, videos, and repeats of the
+ * same photo. Uses the web-sized copy of a photo when there is one, like the
+ * cards do.
+ *
+ * @param array $checkin The checkin data
+ * @return array[]       ['before' => [...], 'after' => [...]], each a list of
+ *                       ['url' => ..., 'alt' => ...] with unescaped values, or
+ *                       an empty array unless there is at least one of each
+ */
+function jcp_checkin_before_after_photos($checkin)
+{
+    $media = isset($checkin['media']) && is_array($checkin['media']) ? $checkin['media'] : [];
+    $urls  = ['before' => [], 'after' => []];
+
+    foreach ($media as $item) {
+        $phase = $item['phase'] ?? '';
+        $url   = ! empty($item['webUrl']) ? $item['webUrl'] : ($item['url'] ?? '');
+
+        if (! isset($urls[$phase]) || ! empty($item['hidden']) || ($item['type'] ?? 'image') !== 'image' || $url === '') {
+            continue;
+        }
+        if (! in_array($url, $urls[$phase], true)) {
+            $urls[$phase][] = $url;
+        }
+    }
+
+    if (empty($urls['before']) || empty($urls['after'])) {
+        return [];
+    }
+
+    // Alt text for both sets together, so that no two photos share it
+    $shown      = ['imageUrls' => array_merge($urls['before'], $urls['after'])] + $checkin;
+    $alt_by_url = array_combine(jcp_checkin_image_urls($shown), jcp_checkin_image_alts($shown));
+
+    return array_map(function ($phase_urls) use ($alt_by_url) {
+        return array_map(function ($url) use ($alt_by_url) {
+            return ['url' => $url, 'alt' => $alt_by_url[$url]];
+        }, $phase_urls);
+    }, $urls);
+}
