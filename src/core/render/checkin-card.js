@@ -1,17 +1,20 @@
 import { lucideSvg, Calendar, MapPin, ChevronLeft, ChevronRight } from '../icons.js';
-import { escapeHtml, nl2br, formatCheckinDate, cityStateFromAddress, checkinImageAlts } from '../utils.js';
+import { escapeHtml, nl2br, checkinDateHtml, cityStateFromAddress, checkinImageUrls, checkinImageAlts } from '../utils.js';
 
 /**
  * Consolidated check-in card renderers.
  *
  * renderCheckinCard()    — slider/grid card; mirrors templates/checkin-card.php exactly
  *                          so client-appended cards match server-rendered ones.
+ *                          Pass eagerImage only for cards in view on page load.
+ * renderCheckinCards()   — the first page of slider cards; mirrors the loop in
+ *                          templates/checkins-slider.php.
  * renderInfoWindowCard() — compact variant used inside Google Maps info windows.
  * renderCardSkeleton()   — loading placeholder.
  */
 
-function buildGallery(checkin, { withDimensions = false } = {}) {
-    const imageUrls = Array.isArray(checkin.imageUrls) ? checkin.imageUrls : [];
+function buildGallery(checkin, { withDimensions = false, eagerImage = false } = {}) {
+    const imageUrls = checkinImageUrls(checkin);
     const hasImages = imageUrls.length > 0;
     if (!hasImages) return '';
 
@@ -21,7 +24,7 @@ function buildGallery(checkin, { withDimensions = false } = {}) {
 
     const slidesHtml = imageUrls.map((url, i) => `
                 <div class="jcp-plugin-card__slide ${i === 0 ? 'jcp:opacity-100 jcp:visible' : 'jcp:opacity-0 jcp:invisible'}">
-                    <img src="${escapeHtml(url)}" alt="${escapeHtml(imageAlts[i])}"${dimensionAttrs} loading="${i === 0 ? 'eager' : 'lazy'}">
+                    <img src="${escapeHtml(url)}" alt="${escapeHtml(imageAlts[i])}"${dimensionAttrs} loading="${eagerImage && i === 0 ? 'eager' : 'lazy'}">
                 </div>`).join('');
 
     const navHtml = hasGallery ? `
@@ -48,12 +51,10 @@ function buildGallery(checkin, { withDimensions = false } = {}) {
             </div>`;
 }
 
-export function renderCheckinCard(checkin) {
-    const formattedDate = formatCheckinDate(checkin.jobCompletedDate || checkin.createdAt) || '';
-
+export function renderCheckinCard(checkin, { eagerImage = false } = {}) {
     return `
         <article class="jcp-plugin-card swiper-slide jcp:group jcp:bg-white jcp:rounded-2xl jcp:p-2 jcp:border jcp:border-[#e5e7eb] jcp:shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_-4px_rgba(0,0,0,0.06)] jcp:transition-transform jcp:duration-200 jcp:hover:-translate-y-0.5">
-            ${buildGallery(checkin, { withDimensions: true })}
+            ${buildGallery(checkin, { withDimensions: true, eagerImage })}
             <div class="jcp-plugin-card__body jcp:p-4">
                 <p class="jcp-plugin-card__description jcp:line-clamp-4 jcp:overflow-hidden" data-desc-text>${nl2br(checkin.description || '')}</p>
                 <button type="button" class="jcp-plugin-card__toggle jcp:border-0 jcp:bg-transparent jcp:text-accent jcp:text-sm jcp:font-semibold jcp:p-0 jcp:cursor-pointer jcp:hover:underline" data-desc-toggle hidden aria-expanded="false">Read more</button>
@@ -61,7 +62,7 @@ export function renderCheckinCard(checkin) {
                 <div class="jcp-plugin-card__meta">
                     <span class="jcp-plugin-card__meta-item jcp-plugin-card__date">
                         ${lucideSvg(Calendar, 14, 'jcp-plugin-card__meta-icon')}
-                        ${escapeHtml(formattedDate)}
+                        ${checkinDateHtml(checkin)}
                     </span>
                     <span class="jcp-plugin-card__meta-item jcp-plugin-card__location">
                         ${lucideSvg(MapPin, 14, 'jcp-plugin-card__meta-icon')}
@@ -72,9 +73,13 @@ export function renderCheckinCard(checkin) {
         </article>`;
 }
 
-export function renderInfoWindowCard(checkin) {
-    const dateDisplay = formatCheckinDate(checkin.jobCompletedDate || checkin.createdAt) || 'Date not available';
+// At most three cards are in view (slidesPerView in ../slider.js), so only
+// their first photos load right away
+export function renderCheckinCards(checkins) {
+    return checkins.map((checkin, i) => renderCheckinCard(checkin, { eagerImage: i < 3 })).join('');
+}
 
+export function renderInfoWindowCard(checkin) {
     return `
         <article class="jcp-plugin-card jcp:min-w-0 jcp:bg-white jcp:overflow-hidden jcp:max-w-[350px]">
             ${buildGallery(checkin)}
@@ -86,7 +91,7 @@ export function renderInfoWindowCard(checkin) {
                 <div class="jcp-plugin-card__meta">
                     <span class="jcp-plugin-card__meta-item jcp-plugin-card__date">
                         ${lucideSvg(Calendar, 14, 'jcp-plugin-card__meta-icon')}
-                        ${escapeHtml(dateDisplay)}
+                        ${checkinDateHtml(checkin, 'Date not available')}
                     </span>
                     ${checkin.address ? `
                         <span class="jcp-plugin-card__meta-item jcp-plugin-card__location">

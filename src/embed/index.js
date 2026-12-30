@@ -17,7 +17,7 @@ import cssText from '../css/tailwind.css?inline-css';
 
 import { createApiClient } from '../core/api-client.js';
 import { renderErrorMessage, renderNoCheckinsMessage } from '../core/render/messages.js';
-import { renderCheckinCard, renderCardSkeleton } from '../core/render/checkin-card.js';
+import { renderCheckinCards, renderCardSkeleton } from '../core/render/checkin-card.js';
 import { renderCheckinsSlider } from '../core/render/checkins-slider.js';
 import { renderCompanyInfo } from '../core/render/company-info.js';
 import { renderSingleCheckin } from '../core/render/single-checkin.js';
@@ -193,7 +193,7 @@ class JcpWidget extends HTMLElement {
         const singleView = atts.checkinid && checkins.length === 1;
         const checkinsHtml = singleView
             ? renderSingleCheckin(checkins[0], companyInfo)
-            : renderCheckinsSlider(checkins.map(renderCheckinCard).join(''));
+            : renderCheckinsSlider(renderCheckinCards(checkins));
 
         this.innerHTML = `<div class="jcp-combined-components">`
             + companyInfoHtml
@@ -234,7 +234,7 @@ class JcpWidget extends HTMLElement {
             return;
         }
 
-        this.innerHTML = renderCheckinsSlider(checkins.map(renderCheckinCard).join(''));
+        this.innerHTML = renderCheckinsSlider(renderCheckinCards(checkins));
         this._initSliderWithPagination({ companyId: atts.companyid ?? null, scAtts: atts });
     }
 
@@ -258,7 +258,7 @@ class JcpWidget extends HTMLElement {
             return;
         }
 
-        this.innerHTML = renderCheckinsSlider(renderCheckinCard(checkin));
+        this.innerHTML = renderCheckinsSlider(renderCheckinCards([checkin]));
         // No pagination for a deliberately single check-in
         initCheckinsSlider(this);
     }

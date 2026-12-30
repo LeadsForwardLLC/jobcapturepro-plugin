@@ -45,7 +45,51 @@ function jcp_icon($name, $size = 16, $class = '')
 }
 
 /**
- * Alt text for each of a check-in's photos, in the order of its imageUrls.
+ * A check-in's photos in their original order, each URL once.
+ *
+ * Older check-ins can list the same photo several times. Everything that shows
+ * photos reads this list, so photos, dots and alt text always line up.
+ * Mirrored by checkinImageUrls() in src/core/utils.js.
+ *
+ * @param array $checkin The checkin data
+ * @return string[]      Unescaped image URLs
+ */
+function jcp_checkin_image_urls($checkin)
+{
+    $image_urls = $checkin['imageUrls'] ?? [];
+
+    return is_array($image_urls) ? array_values(array_unique($image_urls)) : [];
+}
+
+/**
+ * A check-in's date as <time datetime="2026-09-17">September 17, 2026</time>.
+ *
+ * Uses the job's completion date, else the date the check-in was created. Both
+ * the datetime attribute and the text are in UTC, so they name the same day.
+ * Mirrored by checkinDateHtml() in src/core/utils.js.
+ *
+ * @param array  $checkin  The checkin data
+ * @param string $fallback Text to show, without the element, when there is no valid date
+ * @return string          Escaped HTML
+ */
+function jcp_checkin_date_html($checkin, $fallback = '')
+{
+    $date      = ! empty($checkin['jobCompletedDate']) ? $checkin['jobCompletedDate'] : ($checkin['createdAt'] ?? '');
+    $timestamp = strtotime($date);
+
+    if ($timestamp === false) {
+        return esc_html($fallback);
+    }
+
+    return sprintf(
+        '<time datetime="%s">%s</time>',
+        esc_attr(gmdate('Y-m-d', $timestamp)),
+        esc_html(gmdate('F j, Y', $timestamp))
+    );
+}
+
+/**
+ * Alt text for each of a check-in's photos, in the order of jcp_checkin_image_urls().
  *
  * Uses the alt text the API has for the photo (media[].altText, matched by
  * URL because the two lists can differ in order and length). A photo without
@@ -58,7 +102,7 @@ function jcp_icon($name, $size = 16, $class = '')
  */
 function jcp_checkin_image_alts($checkin)
 {
-    $image_urls = isset($checkin['imageUrls']) && is_array($checkin['imageUrls']) ? array_values($checkin['imageUrls']) : [];
+    $image_urls = jcp_checkin_image_urls($checkin);
     $media      = isset($checkin['media']) && is_array($checkin['media']) ? $checkin['media'] : [];
 
     $alt_by_url = [];

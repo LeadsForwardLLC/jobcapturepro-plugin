@@ -9,11 +9,11 @@ $address_parts = explode(',', $checkin['address'] ?? '');
 $city          = trim($address_parts[1] ?? '');
 $state         = trim($address_parts[2] ?? '');
 $state_abbr    = strlen($state) > 2 ? substr($state, 0, 2) : $state;
-$timestamp     = strtotime($checkin['jobCompletedDate'] ?? $checkin['createdAt'] ?? '');
-$image_urls    = $checkin['imageUrls'] ?? [];
-$has_images    = ! empty($image_urls) && is_array($image_urls);
+$image_urls    = jcp_checkin_image_urls($checkin);
+$has_images    = ! empty($image_urls);
 $has_gallery   = $has_images && count($image_urls) > 1;
 $image_alts    = jcp_checkin_image_alts($checkin);
+$eager_image   = $eager_image ?? false; // Set by checkins-slider.php for the cards in view on page load
 
 ?>
 
@@ -28,7 +28,7 @@ $image_alts    = jcp_checkin_image_alts($checkin);
                          alt="<?php echo esc_attr($image_alts[$i] ?? ''); ?>"
                          width="400"
                          height="260"
-                         loading="<?php echo $i === 0 ? 'eager' : 'lazy'; ?>">
+                         loading="<?php echo $eager_image && $i === 0 ? 'eager' : 'lazy'; ?>">
                 </div>
             <?php endforeach; ?>
         </div>
@@ -58,7 +58,7 @@ $image_alts    = jcp_checkin_image_alts($checkin);
         <div class="jcp-plugin-card__meta">
             <span class="jcp-plugin-card__meta-item jcp-plugin-card__date">
                 <?php echo jcp_icon('calendar', 14, 'jcp-plugin-card__meta-icon'); ?>
-                <?php echo esc_html(gmdate('F j, Y', $timestamp)); ?>
+                <?php echo jcp_checkin_date_html($checkin); ?>
             </span>
             <span class="jcp-plugin-card__meta-item jcp-plugin-card__location">
                 <?php echo jcp_icon('map-pin', 14, 'jcp-plugin-card__meta-icon'); ?>
