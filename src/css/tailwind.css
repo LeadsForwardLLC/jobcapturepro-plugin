@@ -44,6 +44,20 @@
     box-sizing: border-box;
 }
 
+/* A card on its own: Swiper sizes it as one of up to three, so give it the
+   column instead, and hide the arrows, which have nowhere to go. Stops
+   applying as soon as pagination adds a second card. */
+.jcp-plugin-slider .jcp-plugin-card.swiper-slide:only-child {
+    width: 100% !important; /* over Swiper's inline width and margin */
+    max-width: 480px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.jcp-plugin-slider:has(.jcp-plugin-card.swiper-slide:only-child) .jcp-plugin-slider__btn {
+    display: none;
+}
+
 /* --- Shared / CTA --- */
 
 .jcp-quote-btn {
@@ -98,6 +112,48 @@
 
 .jcp-plugin-card__location {
     @apply jcp:font-semibold jcp:text-[#111827] jcp:ml-auto;
+}
+
+/* --- Before / After --- */
+
+.jcp-before-after {
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Side by side when there is room for two photos, else stacked. Goes by the
+   width of the column the shortcode is in, not of the screen. */
+.jcp-before-after__photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 8px;
+}
+
+.jcp-before-after__photo {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Taller than on the cards, so less of each photo is cropped */
+.jcp-before-after__photo .jcp-plugin-card__gallery {
+    aspect-ratio: 4 / 3;
+}
+
+.jcp-before-after__label {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: rgba(17, 24, 39, 0.8);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 /* --- Checkins Slider --- */

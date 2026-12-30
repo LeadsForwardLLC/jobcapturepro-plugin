@@ -11,9 +11,9 @@ if (!empty($checkin['rating'])) {
 }
 
 // Process data variables
-$checkin_date = gmdate('F j, Y', strtotime($checkin['jobCompletedDate'] ?? $checkin['createdAt'] ?? 'July 6, 2025'));
 $tech_name = isset($checkin['assignedUser']['name']) ? $checkin['assignedUser']['name'] : 'Chris (Tech)';
 $location = isset($checkin['address']) ? $checkin['address'] : 'Venice, FL';
+$image_urls = jcp_checkin_image_urls($checkin);
 $image_alts = jcp_checkin_image_alts($checkin);
 $description = isset($checkin['description']) ? $checkin['description'] : 'Roof soft-washed to remove algae and restore curb appeal. This 2-story home was cleaned using a low-pressure rinse method safe for shingles and gutters. Job completed in under 2 hours.';
 
@@ -36,21 +36,21 @@ $show_verified_fallback = $should_show_feature('show_verified_badges', true);
         <div class="jcp-flex-div jcp:grid jcp:grid-cols-[1fr_360px] jcp:gap-8 jcp:max-w-[1200px] jcp:mx-20 jcp:px-8 jcp:items-start jcp:border-b jcp:border-[#eee] jcp:pb-12">
             <div class="jcp-checkin-header jcp:mb-5 jcp:bg-white jcp:rounded-2xl jcp:p-8 jcp:shadow-[0_6px_20px_rgba(0,0,0,0.05)]">
                 <div class="jcp-title-container jcp:flex jcp:items-center jcp:gap-4">
-                    <?php if (!empty($checkin['imageUrls'][0])): ?>
-                        <?php $hero_image = $checkin['imageUrls'][0]; ?>
+                    <?php if (!empty($image_urls[0])): ?>
+                        <?php $hero_image = $image_urls[0]; ?>
                         <img class="jcp-hero-img jcp:w-20 jcp:h-20 jcp:object-cover jcp:rounded-full" src="<?php echo esc_url($hero_image); ?>" alt="<?php echo esc_attr($image_alts[0] ?? ''); ?>">
                     <?php endif; ?>
                     <h1 class="jcp:text-2xl jcp:m-0 jcp:mb-1 jcp:text-[#222]"><?php echo esc_html($checkin['title'] ?? 'Roof Soft Wash in Venice, FL'); ?></h1>
                 </div>
 
-                <?php if (!empty($checkin['imageUrls'][0])): ?>
-                    <?php $hero_image_full = !empty($checkin['imageUrls'][1]) ? $checkin['imageUrls'][1] : $hero_image; ?>
-                    <img class="jcp-hero-img jcp:my-4 jcp:shadow-[0_2px_8px_rgba(0,0,0,0.1)] jcp:w-full jcp:h-auto jcp:object-cover jcp:border-b jcp:border-[#eee] jcp:rounded-xl jcp:mb-6" src="<?php echo esc_url($hero_image_full); ?>" alt="<?php echo esc_attr($image_alts[!empty($checkin['imageUrls'][1]) ? 1 : 0] ?? ''); ?>">
+                <?php if (!empty($image_urls[0])): ?>
+                    <?php $hero_image_full = !empty($image_urls[1]) ? $image_urls[1] : $hero_image; ?>
+                    <img class="jcp-hero-img jcp:my-4 jcp:shadow-[0_2px_8px_rgba(0,0,0,0.1)] jcp:w-full jcp:h-auto jcp:object-cover jcp:border-b jcp:border-[#eee] jcp:rounded-xl jcp:mb-6" src="<?php echo esc_url($hero_image_full); ?>" alt="<?php echo esc_attr($image_alts[!empty($image_urls[1]) ? 1 : 0] ?? ''); ?>">
                 <?php endif; ?>
 
                 <div class="jcp-checkin-meta jcp:flex jcp:gap-4 jcp:text-sm jcp:text-[#666] jcp:mb-4 jcp:justify-between">
                     <span class="jcp-checkin-date jcp:flex jcp:items-center">
-                        <?php echo jcp_icon('calendar', 16, 'jcp:mr-1.5 jcp:text-[#999] jcp:shrink-0'); ?><?php echo esc_html($checkin_date); ?>
+                        <?php echo jcp_icon('calendar', 16, 'jcp:mr-1.5 jcp:text-[#999] jcp:shrink-0'); ?><?php echo jcp_checkin_date_html($checkin, 'July 6, 2025'); ?>
                     </span>
                     <span class="jcp-checkin-tech">
                         <?php echo jcp_icon('user', 16, 'jcp:mr-1.5 jcp:text-[#999] jcp:shrink-0'); ?><?php echo esc_html($tech_name); ?>

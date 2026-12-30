@@ -152,6 +152,23 @@ class JobCaptureProAdmin
 	}
 
 	/**
+	 * Add a settings notice, unless this save already added it.
+	 *
+	 * WordPress sanitizes an option twice when it is saved for the first time, so
+	 * the sanitize callback can run more than once for one save.
+	 *
+	 * @param string $code    Notice code.
+	 * @param string $message Escaped notice text.
+	 * @param string $type    'error' or 'updated'.
+	 */
+	private function add_notice_once($code, $message, $type)
+	{
+		if (! in_array($code, array_column(get_settings_errors('jobcapturepro_options'), 'code'), true)) {
+			add_settings_error('jobcapturepro_options', $code, $message, $type);
+		}
+	}
+
+	/**
 	 * Sanitize and validate options before saving.
 	 * 
 	 * @param array $input The input options to sanitize.
@@ -165,8 +182,7 @@ class JobCaptureProAdmin
 			$nonce = sanitize_text_field(wp_unslash($_POST['_wpnonce']));
 			if (! wp_verify_nonce($nonce, 'general-options')) {
 				$existing_options = get_option('jobcapturepro_options', array());
-				add_settings_error(
-					'jobcapturepro_options',
+				$this->add_notice_once(
 					'nonce_verification_failed',
 					esc_html(__('Security verification failed. Please try again.', 'jobcapturepro')),
 					'error'
@@ -179,8 +195,7 @@ class JobCaptureProAdmin
 		if (! current_user_can('manage_options')) {
 			// Return existing options without changes if user lacks permission
 			$existing_options = get_option('jobcapturepro_options', array());
-			add_settings_error(
-				'jobcapturepro_options',
+			$this->add_notice_once(
 				'insufficient_permissions',
 				esc_html(__('You do not have sufficient permissions to modify JobCapturePro settings.', 'jobcapturepro')),
 				'error'
@@ -191,8 +206,7 @@ class JobCaptureProAdmin
 		// Ensure input is an array
 		if (! is_array($input)) {
 			$existing_options = get_option('jobcapturepro_options', array());
-			add_settings_error(
-				'jobcapturepro_options',
+			$this->add_notice_once(
 				'invalid_input_format',
 				esc_html(__('Invalid input format received.', 'jobcapturepro')),
 				'error'
@@ -209,41 +223,41 @@ class JobCaptureProAdmin
 
 			// Enhanced validation for API key format
 			if (empty($api_key)) {
-				add_settings_error(
-					'jobcapturepro_options',
+				$this->add_notice_once(
 					'empty_api_key',
 					esc_html(__('API Key cannot be empty.', 'jobcapturepro')),
 					'error'
 				);
 			} elseif (strlen($api_key) < 10) {
-				add_settings_error(
-					'jobcapturepro_options',
+				$this->add_notice_once(
 					'invalid_api_key_length',
 					esc_html(__('API Key must be at least 10 characters long.', 'jobcapturepro')),
 					'error'
 				);
 			} elseif (strlen($api_key) > 200) {
-				add_settings_error(
-					'jobcapturepro_options',
+				$this->add_notice_once(
 					'invalid_api_key_length',
 					esc_html(__('API Key is too long. Maximum 200 characters allowed.', 'jobcapturepro')),
 					'error'
 				);
 			} elseif (! preg_match('/^[a-zA-Z0-9\-_]+$/', $api_key)) {
-				add_settings_error(
-					'jobcapturepro_options',
+				$this->add_notice_once(
 					'invalid_api_key_format',
 					esc_html(__('API Key contains invalid characters. Only letters, numbers, hyphens, and underscores are allowed.', 'jobcapturepro')),
 					'error'
 				);
 			} else {
 				$sanitized_input['jobcapturepro_field_apikey'] = $api_key;
-				add_settings_error(
-					'jobcapturepro_options',
-					'api_key_updated',
-					esc_html(__('JobCapturePro API Key has been updated successfully.', 'jobcapturepro')),
-					'updated'
-				);
+
+				// Without a notice from here, WordPress shows its own "Settings saved."
+				$existing_options = get_option('jobcapturepro_options', array());
+				if (($existing_options['jobcapturepro_field_apikey'] ?? '') !== $api_key) {
+					$this->add_notice_once(
+						'api_key_updated',
+						esc_html(__('JobCapturePro API Key has been updated successfully.', 'jobcapturepro')),
+						'updated'
+					);
+				}
 			}
 		}
 

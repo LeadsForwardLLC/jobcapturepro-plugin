@@ -4,7 +4,7 @@ Connect your WordPress website to JobCapturePro's comprehensive job management s
 
 | | |
 | --- | --- |
-| Stable tag | 1.2.0 |
+| Stable tag | 1.2.1 |
 | Requires at least | WordPress 5.0 |
 | Tested up to | WordPress 7.1 |
 | Requires PHP | 7.4 |
@@ -43,6 +43,7 @@ For more information about JobCapturePro's terms of service, visit: https://jobc
 **New Shortcodes (Recommended):**
 
 * `[jobcapturepro_checkin]` - Display a single job check-in with full details
+* `[jobcapturepro_before_after]` - Show a job's before and after photos side by side ([details](#before-and-after-photos))
 * `[jobcapturepro_checkins]` - Show multiple check-ins in a responsive grid layout
 * `[jobcapturepro_combined]` - Display the interactive map and check-ins slider together (no company header)
 * `[jobcapturepro_full]` - Display the company information header, interactive map, and check-ins slider together
@@ -54,6 +55,15 @@ For more information about JobCapturePro's terms of service, visit: https://jobc
 * `[jcp_checkin]`, `[jcp_all_checkins]`, `[jcp_combined_components]`, `[jcp_company_info]`, `[jcp_multimap]`
 
 All shortcodes support `companyid` and `checkinid` parameters for targeted displays.
+
+### Before and after photos
+
+`[jobcapturepro_before_after checkinid="CHECKIN_ID"]` shows one check-in's photos under "Before" and "After" labels, with its description, date and town below.
+
+* It goes by the Before and After tags on each photo, set in the mobile app or when editing the check-in in the dashboard.
+* With several photos under a label, visitors move through them with arrows. Photos tagged During, untagged photos and photos marked as not visible are left out.
+* If the check-in doesn't have at least one Before photo and one After photo, it looks the same as `[jobcapturepro_checkin]`.
+* Only published check-ins are shown.
 
 ## Installation
 
@@ -108,6 +118,8 @@ Full source code available at: https://github.com/LeadsForwardLLC/jobcapturepro-
 - `docker compose up -d` - start the stack, then browse to http://localhost:8888 to finish the WordPress install
 - `docker compose run --rm cli wp plugin activate jobcapturepro` - run any WP-CLI command against the site
 - `docker compose down -v` - start fresh (also needed after pulling a newer `wordpress` image, since core lives in a volume)
+
+To test a released zip or an update instead of the code you're working on, see [testing/README.md](testing/README.md).
 
 ### Plugin Structure
 

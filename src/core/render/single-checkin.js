@@ -1,5 +1,5 @@
 import { lucideSvg, Calendar, MapPin, User, Star, CircleCheck, Zap } from '../icons.js';
-import { escapeHtml, formatCheckinDate, checkinImageAlts } from '../utils.js';
+import { escapeHtml, checkinDateHtml, checkinImageUrls, checkinImageAlts } from '../utils.js';
 
 /**
  * Single check-in detail view; mirrors templates/single-checkin.php,
@@ -26,7 +26,6 @@ function listItem(html) {
 export function renderSingleCheckin(checkin, companyInfo = {}) {
     const rating = checkin.rating ? Math.min(5, Math.max(1, parseInt(checkin.rating, 10))) : 0;
 
-    const checkinDate = formatCheckinDate(checkin.jobCompletedDate || checkin.createdAt) || 'July 6, 2025';
     const techName = checkin.assignedUser?.name ?? 'Chris (Tech)';
     const location = checkin.address ?? 'Venice, FL';
     const description = checkin.description ?? 'Roof soft-washed to remove algae and restore curb appeal. This 2-story home was cleaned using a low-pressure rinse method safe for shingles and gutters. Job completed in under 2 hours.';
@@ -44,13 +43,14 @@ export function renderSingleCheckin(checkin, companyInfo = {}) {
     const showVerifiedFallback = shouldShowFeature('show_verified_badges', true);
 
     // Header images
-    const heroImage = checkin.imageUrls?.[0];
+    const imageUrls = checkinImageUrls(checkin);
+    const heroImage = imageUrls[0];
     const imageAlts = checkinImageAlts(checkin);
     const heroThumbHtml = heroImage
         ? `<img class="jcp-hero-img jcp:w-20 jcp:h-20 jcp:object-cover jcp:rounded-full" src="${escapeHtml(heroImage)}" alt="${escapeHtml(imageAlts[0])}">`
         : '';
     const heroFullHtml = heroImage
-        ? `<img class="jcp-hero-img jcp:my-4 jcp:shadow-[0_2px_8px_rgba(0,0,0,0.1)] jcp:w-full jcp:h-auto jcp:object-cover jcp:border-b jcp:border-[#eee] jcp:rounded-xl jcp:mb-6" src="${escapeHtml(checkin.imageUrls?.[1] || heroImage)}" alt="${escapeHtml(imageAlts[checkin.imageUrls?.[1] ? 1 : 0])}">`
+        ? `<img class="jcp-hero-img jcp:my-4 jcp:shadow-[0_2px_8px_rgba(0,0,0,0.1)] jcp:w-full jcp:h-auto jcp:object-cover jcp:border-b jcp:border-[#eee] jcp:rounded-xl jcp:mb-6" src="${escapeHtml(imageUrls[1] || heroImage)}" alt="${escapeHtml(imageAlts[imageUrls[1] ? 1 : 0])}">`
         : '';
 
     // Review section
@@ -131,7 +131,7 @@ export function renderSingleCheckin(checkin, companyInfo = {}) {
 
                     <div class="jcp-checkin-meta jcp:flex jcp:gap-4 jcp:text-sm jcp:text-[#666] jcp:mb-4 jcp:justify-between">
                         <span class="jcp-checkin-date jcp:flex jcp:items-center">
-                            ${lucideSvg(Calendar, 16, 'jcp:mr-1.5 jcp:text-[#999] jcp:shrink-0')}${escapeHtml(checkinDate)}
+                            ${lucideSvg(Calendar, 16, 'jcp:mr-1.5 jcp:text-[#999] jcp:shrink-0')}${checkinDateHtml(checkin, 'July 6, 2025')}
                         </span>
                         <span class="jcp-checkin-tech">
                             ${lucideSvg(User, 16, 'jcp:mr-1.5 jcp:text-[#999] jcp:shrink-0')}${escapeHtml(techName)}
