@@ -44,6 +44,20 @@
     box-sizing: border-box;
 }
 
+/* A card on its own: Swiper sizes it as one of up to three, so give it the
+   column instead, and hide the arrows, which have nowhere to go. Stops
+   applying as soon as pagination adds a second card. */
+.jcp-plugin-slider .jcp-plugin-card.swiper-slide:only-child {
+    width: 100% !important; /* over Swiper's inline width and margin */
+    max-width: 480px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.jcp-plugin-slider:has(.jcp-plugin-card.swiper-slide:only-child) .jcp-plugin-slider__btn {
+    display: none;
+}
+
 /* --- Shared / CTA --- */
 
 .jcp-quote-btn {
