@@ -263,6 +263,29 @@ class JobCaptureProTemplates
 
 
     /**
+     * Generate HTML for a checkin's before and after photos, side by side
+     *
+     * @param array $checkin The checkin data
+     * @param array $photos  The photos, from jcp_checkin_before_after_photos()
+     * @return string HTML for the before and after card
+     */
+    public static function render_before_after($checkin, $photos)
+    {
+        wp_enqueue_script(
+            'jobcapturepro-card-interactions',
+            JOBCAPTUREPRO_PLUGIN_URL . 'dist/js/checkins/card-interactions.min.js',
+            array(),
+            JOBCAPTUREPRO_VERSION,
+            true
+        );
+
+        return JobCapturePro_Template::render_template('before-after', [
+            'checkin' => $checkin,
+            'photos'  => $photos,
+        ]);
+    }
+
+    /**
      * Determine map bounds based on checkin locations
      * 
      * @param array $features Array of GeoJSON features

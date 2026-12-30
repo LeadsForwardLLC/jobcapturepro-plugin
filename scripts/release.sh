@@ -79,7 +79,10 @@ PROD_FILES=(
     includes/index.php
     public/class-jobcapturepro-shortcodes.php
     public/index.php
+    templates/before-after.php
+    templates/checkin-card-body.php
     templates/checkin-card.php
+    templates/checkin-gallery.php
     templates/checkins-slider.php
     templates/company-info.php
     templates/company-stats.php
